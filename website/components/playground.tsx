@@ -703,7 +703,6 @@ export function Playground({ locale, databases }: { locale: string; databases: D
             spellCheck={false}
             required
             disabled={!ready}
-            readOnly={busy}
             value={ip}
             aria-invalid={invalid}
             placeholder={ready ? '' : text.prompt}
@@ -714,7 +713,7 @@ export function Playground({ locale, databases }: { locale: string; databases: D
               ' min-h-11 min-w-0 flex-1 basis-40 rounded border border-fd-foreground/30 bg-fd-background px-3 py-2 font-mono text-base placeholder:font-sans placeholder:text-sm disabled:bg-fd-muted'
             }
           />
-          <button type="submit" disabled={!ready || busy} className={primary + ' cursor-pointer'}>
+          <button type="submit" disabled={!ready} className={primary + ' cursor-pointer'}>
             <Search size={16} aria-hidden="true" />
             {text.lookup}
           </button>
