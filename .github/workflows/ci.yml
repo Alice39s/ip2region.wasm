@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lionsoul2014/ip2region
+          ref: 6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f
+          path: .scratch/ip2region
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown,wasm32-wasip1-threads
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build package and docs
+        env:
+          IP2REGION_ROOT: ${{ github.workspace }}/.scratch/ip2region
+          BENCHMARK_COMMIT: ${{ github.sha }}
+        run: |
+          pnpm run build
+          pnpm run docs:build
+
+      - name: Lint and format
+        run: |
+          pnpm run lint
+          pnpm run fmt
