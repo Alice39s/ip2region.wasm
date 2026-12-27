@@ -1,6 +1,6 @@
 [build]
-  command = "rm -rf .scratch/ip2region && git init .scratch/ip2region && git -C .scratch/ip2region fetch --depth 1 https://github.com/lionsoul2014/ip2region.git 6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f && git -C .scratch/ip2region checkout --force FETCH_HEAD && (command -v rustup >/dev/null || curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal) && export PATH=\"$HOME/.cargo/bin:$PATH\" && rustup update stable --no-self-update && rustup target add wasm32-unknown-unknown wasm32-wasip1-threads && IP2REGION_ROOT=\"$PWD/.scratch/ip2region\" pnpm run build && IP2REGION_ROOT=\"$PWD/.scratch/ip2region\" pnpm run docs:build"
-  publish = "website/out"
+command = "rm -rf .scratch/ip2region && git init .scratch/ip2region && git -C .scratch/ip2region fetch --depth 1 https://github.com/lionsoul2014/ip2region.git 6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f && git -C .scratch/ip2region checkout --force FETCH_HEAD && (command -v rustup >/dev/null || curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal) && export PATH=\"$HOME/.cargo/bin:$PATH\" && rustup update stable --no-self-update && rustup target add wasm32-unknown-unknown wasm32-wasip1-threads && IP2REGION_ROOT=\"$PWD/.scratch/ip2region\" pnpm run build && IP2REGION_ROOT=\"$PWD/.scratch/ip2region\" pnpm run docs:build"
+publish = "website/out"
 
 [build.environment]
-  NODE_VERSION = "24"
+NODE_VERSION = "24"
