@@ -149,7 +149,7 @@ export function Throughput({
     <section
       id="benchmarks"
       aria-labelledby="throughput"
-      className="flex min-h-svh items-center bg-[#101d30] py-10 text-[#f2f5fc] [--color-fd-ring:#a4baff] sm:py-14 xl:py-20"
+      className="flex min-h-svh scroll-mt-4 items-center bg-[#101d30] py-10 text-[#f2f5fc] [--color-fd-ring:#a4baff] sm:py-14 xl:py-20"
     >
       <div className="mx-auto w-full max-w-[1440px] px-[min(1.25rem,5.2vw)] sm:px-12 lg:px-20">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-b border-white/20 pb-6">
