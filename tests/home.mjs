@@ -110,7 +110,9 @@ await inBrowsers('website/out', async (page, local) => {
   await page.waitForURL(origin + '/#benchmarks')
   const chart = page.locator('#benchmarks')
   for (const name of ['ip2region.wasm', 'ip2region.js', 'ip2region', 'ts-ip2region2']) {
-    const links = chart.getByRole('listitem').filter({ hasText: name }).getByRole('link')
+    const links = chart
+      .locator('li', { has: page.locator(`[data-rate="${name}"]`) })
+      .getByRole('link')
     equal(await links.count(), 3)
   }
   await chart.getByRole('button', { name: 'C++ / Go', exact: true }).click()

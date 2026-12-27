@@ -64,7 +64,8 @@ function AnimatedMetric({
 }) {
   const reduced = useReducedMotion()
   const ref = useRef<HTMLSpanElement>(null)
-  const current = useRef(reduced ? value : 0)
+  const current = useRef(value)
+  const revealed = useRef(false)
   const formatter = useRef(render)
   formatter.current = render
 
@@ -72,12 +73,15 @@ function AnimatedMetric({
     const node = ref.current
     if (!node) return
     if (reduced) {
+      revealed.current = true
       current.current = value
       node.textContent = formatter.current(value)
       return
     }
     if (!inView) return
-    const controls = animate(current.current, value, {
+    const from = revealed.current ? current.current : 0
+    revealed.current = true
+    const controls = animate(from, value, {
       duration: 0.38,
       ease: easeOut,
       onUpdate: (latest) => {
@@ -88,7 +92,7 @@ function AnimatedMetric({
     return () => controls.stop()
   }, [value, inView, reduced])
 
-  return <span ref={ref}>{render(reduced ? value : current.current)}</span>
+  return <span ref={ref}>{render(value)}</span>
 }
 
 const selectClass =
