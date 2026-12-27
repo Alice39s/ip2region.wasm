@@ -1,7 +1,6 @@
 {
   "name": "ip2region.wasm",
-  "version": "0.0.0-dev.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Offline IPv4 and IPv6 XDB lookups with WebAssembly",
   "keywords": [
     "geolocation",
@@ -101,6 +100,9 @@
     "./shared.wasm": "./dist/shared.wasm",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build:wasm": "node scripts/build-kernels.mjs",
     "build": "pnpm run build:wasm && tsdown",
@@ -131,8 +133,7 @@
     "fmt": "oxfmt --check && cargo fmt --check",
     "check": "pnpm run build && pnpm run docs:build && cargo clippy --all-targets --locked -- -D warnings && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && cargo clippy --locked --target wasm32-wasip1-threads -- -D warnings && cargo test --locked && pnpm run lint && pnpm run fmt && pnpm test && pnpm run test:bundle && pnpm run test:package",
     "docs:build": "pnpm --filter ip2region-wasm-docs run build",
-    "docs:cards": "node website/social-cards.mjs",
-    "prepublishOnly": "node -e \"throw Error('Publishing is disabled for development builds')\""
+    "docs:cards": "node website/social-cards.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",

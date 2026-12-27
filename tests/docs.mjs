@@ -19,13 +19,12 @@ deepStrictEqual(
 )
 mkdirSync('.scratch/screens', { recursive: true })
 
-const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'))
-const archive = './' + name + '-' + version + '.tgz'
+const { name } = JSON.parse(readFileSync('package.json', 'utf8'))
 const commands = {
-  pnpm: 'pnpm add ' + archive,
-  npm: 'npm install ' + archive,
-  Yarn: 'yarn add ' + name + '@file:' + archive,
-  Bun: 'bun add ' + archive,
+  pnpm: 'pnpm add ' + name,
+  npm: 'npm install ' + name,
+  Yarn: 'yarn add ' + name,
+  Bun: 'bun add ' + name,
 }
 
 async function settleLayout(page) {

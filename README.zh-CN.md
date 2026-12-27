@@ -8,10 +8,8 @@
 
 ## 安装
 
-[从源码构建开发包](#构建开发包)，把 `.scratch/consumer/` 下的压缩包复制到应用目录后安装。
-
 ```sh
-pnpm add ./ip2region.wasm-0.0.0-dev.0.tgz
+pnpm add ip2region.wasm
 ```
 
 ## 试查一条地址

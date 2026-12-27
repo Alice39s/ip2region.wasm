@@ -11,7 +11,7 @@ const options = { encoding: 'utf8', timeout: 55000 }
 const pack = packArchive(dest)
 const file = pack.filename
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
-strictEqual(manifest.private, true)
+strictEqual(manifest.private, undefined)
 strictEqual(manifest.license, 'Apache-2.0')
 strictEqual(manifest.sideEffects, false)
 strictEqual(manifest.dependencies, undefined)

@@ -8,10 +8,8 @@ The package ships ESM, CommonJS and TypeScript declarations with zero npm runtim
 
 ## Install
 
-[Build the development package](#build-and-verify) and copy the archive from `.scratch/consumer/` to your application directory.
-
 ```sh
-pnpm add ./ip2region.wasm-0.0.0-dev.0.tgz
+pnpm add ip2region.wasm
 ```
 
 ## First lookup
