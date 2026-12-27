@@ -11,7 +11,7 @@ import chromium from '../../bench/results/workers-chromium.json'
 import firefox from '../../bench/results/workers-firefox.json'
 import webkit from '../../bench/results/workers-webkit.json'
 import { Timings, type Measurement } from './timings'
-import { revisions } from '@/lib/revisions'
+import { revisions, type Revision } from '@/lib/revisions'
 import { focus } from './brand'
 
 const names = new Map([
@@ -19,6 +19,15 @@ const names = new Map([
   ['cpp', 'C++'],
   ['go', 'Go'],
 ])
+const singleThreadKeys = [
+  'wasm',
+  'ip2region',
+  'ts-ip2region2',
+  'ip2region-ts',
+  'ip2region.js',
+  'cpp',
+  'go',
+] as const
 const parallel = ['wasm', 'shared', 'cpp', 'go']
 const sources = Object.fromEntries(revisions.map((entry) => [entry.name, entry]))
 function bindingSource(key: string) {
@@ -167,6 +176,23 @@ function singleCore(repeat: typeof repeat26, family: number, workload: string) {
   })
 }
 
+export type BindingKind = 'wasm' | 'official-ts' | 'third-party-ts' | 'official-native'
+
+export interface HomepageBinding extends Revision {
+  key: string
+  kind: BindingKind
+}
+
+const bindingKinds: Record<string, BindingKind> = {
+  wasm: 'wasm',
+  'ip2region.js': 'official-ts',
+  ip2region: 'third-party-ts',
+  'ip2region-ts': 'third-party-ts',
+  'ts-ip2region2': 'third-party-ts',
+  cpp: 'official-native',
+  go: 'official-native',
+}
+
 export function homepageBenchmarks() {
   const systems = [
     { report: node26, scale: scale26, repeat: repeat26, host: 'node26' },
@@ -191,15 +217,43 @@ export function homepageBenchmarks() {
               }),
       }),
     )
-    return { host, cpu: report.cpu, node: report.node, rows }
+    const singleThread = [4, 6].flatMap((family) =>
+      ['uniform', 'ranges', 'hot'].map((workload) => {
+        const entries = report.results
+          .filter((row) => row.family === family && row.workload === workload)
+          .map((row) => ({
+            key: row.name,
+            rate: 1e9 / row.median,
+            medianNs: row.median,
+          }))
+        return { family, workload, entries }
+      }),
+    )
+    return { host, cpu: report.cpu, node: report.node, rows, singleThread }
   })
   const comparisons = systems.flatMap((system) => system.rows)
   const leading = comparisons.filter(({ rates }) => rates[0]! > Math.max(...rates.slice(1)))
+  const tsComparisons = systems.flatMap((system) => system.singleThread)
+  const tsLeading = tsComparisons.filter(({ entries }) => {
+    const wasm = entries.find((entry) => entry.key === 'wasm')!
+    const tsCompetitors = entries.filter(
+      (entry) =>
+        bindingKinds[entry.key] === 'official-ts' || bindingKinds[entry.key] === 'third-party-ts',
+    )
+    return wasm.rate > Math.max(...tsCompetitors.map((entry) => entry.rate))
+  })
+  const bindings: HomepageBinding[] = singleThreadKeys.map((key) => ({
+    ...sources[names.get(key) ?? key]!,
+    key,
+    kind: bindingKinds[key]!,
+  }))
   return {
     systems,
-    bindings: implementations.map((key) => sources[names.get(key)!]!),
+    bindings,
     leading: leading.length,
     total: comparisons.length,
+    tsLeading: tsLeading.length,
+    tsTotal: tsComparisons.length,
   }
 }
 

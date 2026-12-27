@@ -55,6 +55,14 @@ async function verifyChart(page, host, family, workload) {
   await chart.getByLabel('测试主机').selectOption(host === 'node26' ? '0' : '1')
   await chart.getByLabel('地址族').selectOption(String(family))
   await chart.getByLabel('输入分布').selectOption(workload)
+  const single = chart.getByRole('button', { name: '单核', exact: true })
+  await single.click()
+  const tsScope = chart.getByRole('button', { name: 'TS / JS 库', exact: true })
+  await tsScope.click()
+  equal(await tsScope.getAttribute('aria-pressed'), 'true')
+  const nativeScope = chart.getByRole('button', { name: 'C++ / Go', exact: true })
+  await nativeScope.click()
+  equal(await nativeScope.getAttribute('aria-pressed'), 'true')
   const read = (kind) => {
     const path = 'bench/results/' + kind + '-' + host + '.json'
     return JSON.parse(readFileSync(path, 'utf8')).results.filter(
@@ -95,11 +103,17 @@ await inBrowsers('website/out', async (page, local) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(origin, { waitUntil: 'networkidle' })
   await verifyRotation(page)
-  const summary = page.getByRole('link', { name: '对比官方 C++ 和 Go' })
+  const summary = page.getByRole('link', { name: /对比官方与第三方 TS 库/ })
+  ok((await summary.textContent()).includes('12/12'))
   ok((await summary.textContent()).includes('72/72'))
   await summary.click()
   await page.waitForURL(origin + '/#benchmarks')
   const chart = page.locator('#benchmarks')
+  for (const name of ['ip2region.wasm', 'ip2region.js', 'ip2region', 'ts-ip2region2']) {
+    const links = chart.getByRole('listitem').filter({ hasText: name }).getByRole('link')
+    equal(await links.count(), 3)
+  }
+  await chart.getByRole('button', { name: 'C++ / Go', exact: true }).click()
   for (const name of ['官方 C++', '官方 Go', 'ip2region.wasm']) {
     const links = chart.getByRole('listitem').filter({ hasText: name }).getByRole('link')
     equal(await links.count(), 3)

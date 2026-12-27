@@ -12,7 +12,7 @@ import { metadataFor, repository } from '@/lib/site'
 const title = 'ip2region.wasm | 离线查询 IP 归属地'
 export const viewport: Viewport = { themeColor: '#dfdedb' }
 const description =
-  'ip2region.wasm 用 WebAssembly 在 Node.js 和浏览器本地查询 IPv4、IPv6 归属地。试用自己的 XDB 文件，查阅 TypeScript API、Worker 示例及与官方 C++、Go 实现的性能对比。'
+  'ip2region.wasm 用 WebAssembly 在 Node.js 和浏览器本地查询 IPv4、IPv6 归属地。试用自己的 XDB 文件，查阅 TypeScript API、Worker 示例及与官方 ip2region.js、第三方 TypeScript 库和原生 C++、Go 实现的性能对比。'
 
 const home = { path: '/', lang: 'zh', title, description }
 export const metadata = {
@@ -44,7 +44,7 @@ function ReferenceLinks() {
 }
 
 export default function Home() {
-  const { systems, bindings, leading, total } = homepageBenchmarks()
+  const { systems, bindings, leading, total, tsLeading, tsTotal } = homepageBenchmarks()
   return (
     <div lang="zh-CN" className={paper}>
       <StructuredData {...home} />
@@ -72,6 +72,15 @@ export default function Home() {
             </Link>
           </nav>
         </div>
+        <nav
+          aria-label="快捷导航"
+          className="flex flex-wrap items-center gap-x-5 border-b border-current/10 text-sm md:hidden"
+        >
+          <Link className={navLink} href="/zh/">
+            文档
+          </Link>
+          <ReferenceLinks />
+        </nav>
       </header>
       <main id="main" tabIndex={-1}>
         <Atlas>
@@ -92,21 +101,24 @@ export default function Home() {
           </div>
           <a
             href="#benchmarks"
-            className={navLink + ' group mt-4 gap-x-3 text-left text-[0.8125rem] sm:mt-7'}
+            className={
+              navLink +
+              ' group mt-6 w-full gap-x-3 border-t border-current/15 pt-4 text-left text-[0.8125rem] sm:mt-8 sm:pt-5'
+            }
           >
             <span className="text-[2.125rem] leading-none font-medium tracking-[-0.045em] text-[#1948b9] tabular-nums">
-              {leading}
-              <span className="text-xl">/{total}</span>
+              {tsLeading}
+              <span className="text-xl">/{tsTotal}</span>
               <span className="ml-1 text-sm">组</span>
             </span>
             <span>
-              预热后吞吐量领先
+              预热后吞吐量全面领先
               <span className="flex items-center gap-1 text-[#1948b9]">
-                对比官方 C++ 和 Go{' '}
+                对比官方与第三方 TS 库（{leading}/{total} 组领先 C++/Go）{' '}
                 <ArrowDown
                   aria-hidden
                   size={14}
-                  className="motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
+                  className="shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-y-0.5"
                 />
               </span>
             </span>
