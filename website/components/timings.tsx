@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDown, Download } from 'lucide-react'
+import { ArrowDown, ChevronDown, Download } from 'lucide-react'
 import { useState } from 'react'
 import { focus } from './brand'
 import type { Revision } from '@/lib/revisions'
@@ -58,7 +58,7 @@ interface System {
 
 const select =
   focus +
-  ' min-h-11 w-full min-w-0 cursor-pointer rounded border border-fd-foreground/30 bg-fd-background px-2 text-base text-fd-foreground'
+  ' min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded border border-fd-foreground/25 bg-fd-background pr-9 pl-3 text-base text-fd-foreground transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:hover:border-fd-primary'
 const label = 'flex min-w-0 flex-col gap-1.5 text-sm text-fd-muted-foreground'
 
 function Metrics<K extends string>({
@@ -85,7 +85,7 @@ function Metrics<K extends string>({
             aria-pressed={key === value}
             className={
               focus +
-              ' min-h-11 min-w-11 cursor-pointer border-b-2 border-transparent px-3 py-2 transition-colors hover:bg-fd-accent aria-pressed:border-fd-primary aria-pressed:bg-fd-accent aria-pressed:font-semibold aria-pressed:text-fd-accent-foreground'
+              ' min-h-11 min-w-11 cursor-pointer border-b-2 border-transparent px-3 py-2 transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] aria-pressed:border-fd-primary aria-pressed:bg-fd-accent aria-pressed:font-semibold aria-pressed:text-fd-accent-foreground [@media(hover:hover)]:hover:bg-fd-accent'
             }
           >
             {text}
@@ -195,42 +195,63 @@ export function Timings({
       <div className="grid grid-cols-2 gap-3 @min-[32rem]:grid-cols-[2fr_1fr_1.4fr]">
         <label className={label + ' col-span-2 @min-[32rem]:col-span-1'}>
           {zh ? '运行环境' : 'Environment'}
-          <select
-            className={select}
-            value={platform}
-            onChange={(event) => setPlatform(Number(event.target.value))}
-          >
-            {systems.map(({ label }, i) => (
-              <option key={label} value={i}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <span className="relative">
+            <select
+              className={select}
+              value={platform}
+              onChange={(event) => setPlatform(Number(event.target.value))}
+            >
+              {systems.map(({ label }, i) => (
+                <option key={label} value={i}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-fd-muted-foreground"
+            />
+          </span>
         </label>
         <label className={label}>
           {zh ? '地址族' : 'Address family'}
-          <select
-            className={select}
-            value={family}
-            onChange={(event) => setFamily(Number(event.target.value))}
-          >
-            <option value={4}>IPv4</option>
-            <option value={6}>IPv6</option>
-          </select>
+          <span className="relative">
+            <select
+              className={select}
+              value={family}
+              onChange={(event) => setFamily(Number(event.target.value))}
+            >
+              <option value={4}>IPv4</option>
+              <option value={6}>IPv6</option>
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-fd-muted-foreground"
+            />
+          </span>
         </label>
         <label className={label}>
           {zh ? '输入分布' : 'Workload'}
-          <select
-            className={select}
-            value={workload}
-            onChange={(event) => setWorkload(event.target.value)}
-          >
-            {Object.entries(workloads).map(([key, text]) => (
-              <option key={key} value={key}>
-                {text}
-              </option>
-            ))}
-          </select>
+          <span className="relative">
+            <select
+              className={select}
+              value={workload}
+              onChange={(event) => setWorkload(event.target.value)}
+            >
+              {Object.entries(workloads).map(([key, text]) => (
+                <option key={key} value={key}>
+                  {text}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-fd-muted-foreground"
+            />
+          </span>
         </label>
       </div>
       <Metrics

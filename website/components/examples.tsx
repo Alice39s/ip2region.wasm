@@ -87,7 +87,7 @@ export async function Examples() {
                 value={title}
                 className={
                   focus +
-                  ' min-h-12 cursor-pointer border-b-2 border-transparent text-base font-medium transition-colors hover:text-fd-primary data-[state=active]:border-fd-primary data-[state=active]:text-fd-primary'
+                  ' min-h-12 cursor-pointer border-b-2 border-transparent px-1 text-base font-medium transition-[color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] data-[state=active]:border-fd-primary data-[state=active]:text-fd-primary [@media(hover:hover)]:hover:text-fd-primary'
                 }
               >
                 {title}
@@ -96,17 +96,17 @@ export async function Examples() {
           </TabsList>
           {samples.map(({ title, href, source }, index) => (
             <TabsContent key={title} value={title} className={focus + ' min-w-0'}>
-              <div className="@container rounded bg-[#faf9f6] px-[min(1rem,4.5vw)] py-4 sm:px-8 sm:py-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/15 pb-2 text-sm text-[#5a5850]">
+              <div className="@container overflow-hidden rounded border border-[#26251e]/15 bg-[#faf9f6]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26251e]/12 bg-[#f2f1ed]/70 px-[min(1rem,4.5vw)] py-2 text-sm text-[#5a5850] sm:px-8">
                   <span className="font-mono">
                     {title === 'Web Worker' ? 'worker.js' : 'lookup.mjs'}
                   </span>
                   <CopySource source={source} />
                 </div>
-                <div className="pt-5 pb-3 font-mono text-sm leading-7 sm:text-base sm:leading-8 [&_pre]:min-h-[14em] [&_pre]:overflow-x-auto [&_pre]:bg-transparent! @max-[34rem]:[&_pre]:whitespace-pre-wrap @max-[34rem]:[&_pre]:wrap-anywhere">
+                <div className="px-[min(1rem,4.5vw)] pt-5 pb-4 font-mono text-sm leading-7 sm:px-8 sm:text-base sm:leading-8 [&_pre]:min-h-[14em] [&_pre]:overflow-x-auto [&_pre]:bg-transparent! @max-[34rem]:[&_pre]:whitespace-pre-wrap @max-[34rem]:[&_pre]:wrap-anywhere">
                   {blocks[index]}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-current/15 pt-5 text-sm">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#26251e]/12 px-[min(1rem,4.5vw)] py-4 text-sm sm:px-8">
                   <span className="text-[#5a5850]">
                     {title === 'Web Worker' ? '收到 1.0.8.42 后' : '样本结果'}
                   </span>

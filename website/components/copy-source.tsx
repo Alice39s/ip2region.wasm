@@ -29,7 +29,7 @@ export function CopySource({ source }: { source: string }) {
       onClick={copy}
       className={
         focus +
-        ' inline-flex min-h-11 cursor-pointer items-center gap-2 text-left hover:text-fd-primary'
+        ' inline-flex min-h-11 cursor-pointer items-center gap-2 text-left transition-[color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)]:hover:text-fd-primary'
       }
     >
       <Icon size={16} aria-hidden="true" />

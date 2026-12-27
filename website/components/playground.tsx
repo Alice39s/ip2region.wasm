@@ -148,7 +148,7 @@ export function Playground({ locale, databases }: { locale: string; databases: D
             const dropped = event.dataTransfer.files[0]
             if (dropped) load(dropped)
           }}
-          className="flex min-w-0 flex-wrap items-center gap-x-3 rounded-lg border border-dashed border-fd-foreground/30 bg-fd-card px-[min(4vw,1rem)] py-3 transition-colors hover:border-fd-primary data-[dragging=true]:border-fd-primary data-[dragging=true]:bg-fd-accent sm:px-6 sm:py-5"
+          className="flex min-w-0 flex-wrap items-center gap-x-3 rounded-md border border-dashed border-fd-foreground/25 bg-fd-card px-[min(4vw,1rem)] py-3 transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[dragging=true]:border-fd-primary data-[dragging=true]:bg-fd-accent sm:px-6 sm:py-5 [@media(hover:hover)]:hover:border-fd-primary"
         >
           {file && (
             <div className="flex min-w-0 flex-1 basis-52 items-center gap-3 py-2 max-[14rem]:flex-col max-[14rem]:items-start">
@@ -229,7 +229,7 @@ export function Playground({ locale, databases }: { locale: string; databases: D
                   onClick={() => download(db)}
                   className={
                     focus +
-                    ' flex min-h-12 cursor-pointer flex-wrap items-center gap-x-2 rounded border border-fd-border px-3 py-2 text-left hover:border-fd-primary hover:bg-fd-accent disabled:cursor-wait'
+                    ' flex min-h-12 cursor-pointer flex-wrap items-center gap-x-2 rounded border border-fd-border px-3 py-2 text-left transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] disabled:cursor-wait [@media(hover:hover)]:hover:border-fd-primary [@media(hover:hover)]:hover:bg-fd-accent'
                   }
                 >
                   <Icon
@@ -312,7 +312,7 @@ export function Playground({ locale, databases }: { locale: string; databases: D
               ? errorStyle
               : answer == null
                 ? 'text-fd-muted-foreground'
-                : 'border-l-2 border-fd-primary pl-3 font-mono leading-6')
+                : 'rounded-r border-l-2 border-fd-primary bg-fd-card/70 py-2.5 pr-3 pl-3 font-mono leading-6')
           }
         >
           {busy ? text.busy : invalid ? text.input : answer === null ? text.empty : answer}

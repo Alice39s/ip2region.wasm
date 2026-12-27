@@ -44,8 +44,10 @@ export const reading = [
   '[&_[data-search-full]]:flex-wrap',
   '[&_#nd-toc_a]:min-h-7 pointer-coarse:[&_#nd-toc_a]:min-h-11',
   'motion-reduce:[&_*]:transition-none! motion-reduce:[&_*]:animate-none!',
-  '[&_article_.prose_code:not(.not-prose_*)]:text-[0.8125rem]',
-  '[&_figure.shiki_pre]:w-full [&_figure.shiki_pre]:whitespace-pre-wrap [&_figure.shiki_pre]:wrap-anywhere',
+  '[&_article_.prose_code:not(.not-prose_*)]:rounded-[3px] [&_article_.prose_code:not(.not-prose_*)]:border [&_article_.prose_code:not(.not-prose_*)]:border-fd-border/70 [&_article_.prose_code:not(.not-prose_*)]:bg-fd-muted/65 [&_article_.prose_code:not(.not-prose_*)]:px-1.5 [&_article_.prose_code:not(.not-prose_*)]:py-0.5 [&_article_.prose_code:not(.not-prose_*)]:text-[0.8125rem]',
+  '[&_article_.prose_table]:tabular-nums [&_article_.prose_thead]:bg-fd-muted/50 [&_article_.prose_th]:px-3 [&_article_.prose_th]:py-2 [&_article_.prose_td]:px-3 [&_article_.prose_td]:py-2 [&_article_.prose_tbody_tr]:transition-colors [&_article_.prose_tbody_tr:hover]:bg-fd-accent/40',
+  '[&_article_.prose_blockquote]:border-l-2 [&_article_.prose_blockquote]:border-fd-primary',
+  '[&_figure.shiki]:border [&_figure.shiki]:border-fd-border [&_figure.shiki_pre]:w-full [&_figure.shiki_pre]:whitespace-pre-wrap [&_figure.shiki_pre]:wrap-anywhere',
   '[&_figure.shiki>.absolute]:top-px [&_figure.shiki>.absolute]:right-px [&_figure.shiki_button]:size-[44px]',
   '[&_figure.shiki_.fd-scroll-container]:[--padding-right:48px]!',
   '[&_article_[role=tablist]]:flex-wrap [&_article_[role=tab]]:min-h-11 [&_article_[role=tab]]:min-w-11',
@@ -74,7 +76,7 @@ export const focus =
 const button = [
   focus,
   'inline-flex min-h-11 max-w-full min-w-0 flex-wrap items-center justify-center gap-2 rounded px-[min(1rem,4.5vw)] py-2.5 text-sm font-medium',
-  'transition-[transform,background-color,filter] motion-safe:enabled:active:scale-[0.98] motion-safe:hover:-translate-y-0.5',
+  'transition-[transform,background-color,border-color,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:enabled:active:scale-[0.97] motion-safe:[@media(hover:hover)]:hover:-translate-y-0.5',
   'disabled:pointer-events-none disabled:opacity-50',
 ].join(' ')
 

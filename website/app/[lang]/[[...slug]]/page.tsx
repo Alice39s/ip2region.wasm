@@ -56,14 +56,14 @@ export default async function Page(props: Props) {
       }}
     >
       <StructuredData {...info} />
-      <div className="grid min-w-0 grid-cols-1 gap-3 border-b pb-3">
+      <div className="mb-2 grid min-w-0 grid-cols-1 gap-3 border-b border-fd-border pb-5">
         <DocsTitle className="text-[2rem] leading-tight font-medium tracking-[-0.035em] sm:text-[2.5rem]">
           {page.data.title}
         </DocsTitle>
         <DocsDescription className="mb-0 text-base leading-7 text-pretty">
           {page.data.description}
         </DocsDescription>
-        <div className="flex flex-wrap items-center gap-2 text-sm [&_button]:min-h-9 [&_button]:shrink-0 [&_button]:whitespace-nowrap pointer-coarse:[&_button]:min-h-11">
+        <div className="flex flex-wrap items-center gap-2 text-sm [&_button]:min-h-9 [&_button]:shrink-0 [&_button]:rounded [&_button]:whitespace-nowrap [&_button]:transition-[transform,background-color,border-color] [&_button]:duration-150 [&_button]:ease-[cubic-bezier(0.23,1,0.32,1)] [&_button:active]:scale-[0.97] pointer-coarse:[&_button]:min-h-11">
           <MarkdownCopyButton markdownUrl={url} />
           <ViewOptionsPopover
             locale={lang === 'zh' ? 'zh-CN' : 'en'}

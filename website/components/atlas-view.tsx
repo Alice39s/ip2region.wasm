@@ -151,7 +151,7 @@ export function AtlasView({ records, children }: { records: Entry[]; children: R
             onClick={() => select(index)}
             className={
               focus +
-              ' group relative flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-2 border-t-2 border-[#26251e33] py-2 text-left transition-colors hover:border-[#2456d680] aria-pressed:border-[#2456d6] aria-pressed:text-[#2456d6] sm:gap-4 sm:py-4'
+              ' group relative flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-2 border-t-2 border-[#26251e33] px-1.5 py-2 text-left transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] aria-pressed:border-[#2456d6] aria-pressed:bg-[#2456d6]/[0.06] aria-pressed:text-[#2456d6] sm:gap-4 sm:px-2 sm:py-4 [@media(hover:hover)]:hover:border-[#2456d680]'
             }
           >
             {advancing && selected === index && (
