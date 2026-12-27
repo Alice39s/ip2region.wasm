@@ -21,13 +21,16 @@ const xdbBytes = { 4: 11_124_956, 6: 37_283_723 }
 export const databases = ([4, 6] as const).map((family) => {
   const name = `ip2region_v${family}.xdb`
   const path = `${nativeCommit}/data/${name}`
+  const sha256 = report.data[family].xdb
   return {
     family,
     name,
+    commit: nativeCommit,
     bytes: xdbBytes[family],
+    sha256,
     url: `https://raw.githubusercontent.com/lionsoul2014/ip2region/${path}`,
     source: `${upstream}/blob/${path}`,
-    integrity: 'sha256-' + Buffer.from(report.data[family].xdb, 'hex').toString('base64'),
+    integrity: 'sha256-' + Buffer.from(sha256, 'hex').toString('base64'),
   }
 })
 
