@@ -1,0 +1,137 @@
+---
+title: Benchmarks
+description: Compare ip2region.wasm with the official C++ and Go bindings and four npm packages. Check warm lookups, worker throughput, startup and peak memory.
+---
+
+## Single-threaded runs
+
+The official [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) and [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) bindings use the entire XDB in memory. Both were built from [6a53f6ac](https://github.com/lionsoul2014/ip2region/commit/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f), 55 commits after [v3.19.0](https://github.com/lionsoul2014/ip2region/tree/v3.19.0). The [C++ harness](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.cc) calls `xdb::search_t` with `policy_content`. The [Go harness](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.go) calls `xdb.NewWithBuffer` and `Search`. The [JavaScript harness](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.mjs) uses the public entry points of each package. Only [ip2region-ts](https://github.com/icelib/node-ip2region/tree/9b2fc1726bc0bdb0356d6ee994c159165398670f) is IPv4-only.
+
+The chart shows one complete run per implementation on the selected host. A pass looks up 32,768 address strings and consumes the raw region strings. After the first pass, the harness runs 15 warmups and 15 timed passes. Each sample divides pass time by lookup count. The median and p90 are the eighth and fourteenth sorted pass averages. Individual request latencies can vary within a pass.
+
+| Input | Sampling | What it measures |
+| --- | --- | --- |
+| Range starts | Draw source rows with replacement | Short and long ranges have equal weight |
+| Hot set | Resample the first 64 draws | Frequent reuse of decoded regions |
+| Uniform | Draw all 32 or 128 bits uniformly | Large reserved ranges dominate IPv6 |
+
+These synthetic workloads use identical full XDB files and input order. The harness waits for asynchronous results and extracts the region from objects. After timing it writes one record per line in input order. A SHA-256 mismatch against Go stops the comparison.
+
+All 32,768 uniform IPv6 addresses are distinct. Of those, 32,695 return the same region. The sample contains 42 distinct nonempty results, compared with 20,401 for IPv6 range starts. Use both cases to assess decoding costs.
+
+The two Linux x64 hosts have different CPUs and compilers. Compare implementations on the same host. Internal field conversion counts toward lookup time. Wasm had the lowest warm median and p90 among the npm packages in all 12 cases.
+
+The [browser runs](/benchmarks/browsers.json) start with the database bytes in memory. Wasm opened the database sooner and had a lower warm median and p90 in all 18 cases across Chromium, Firefox and WebKit. On Firefox, [ip2region@4.0.1](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) finished the first pass faster for IPv4 range starts and uniform IPv4. See [bundle sizes](/en/packaging/) for download costs.
+
+## Repeated trials on one CPU
+
+`bench:repeat` runs all six orders of Wasm, C++ and Go twice, in fresh processes. Each cell shows the median of 12 process medians. Download the [Node.js 24](/benchmarks/repeat-node24.json) and [Node.js 26](/benchmarks/repeat-node26.json) trials for all inputs.
+
+| Uniform IPv6 | [Wasm](https://github.com/Alice39s/ip2region.wasm) | [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) | [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) |
+| --- | ---: | ---: | ---: |
+| Node.js 24 host | 230.0 ns | 450.0 ns | 524.4 ns |
+| Node.js 26 host | 183.7 ns | 458.3 ns | 617.6 ns |
+
+Wasm had the lowest warm median and p90 in each of the 12 cases. In 144 individual trials it led 141 times on the median and 140 times on p90. Go finished the first pass faster in all 12 cases and C++ did so in ten.
+
+Short jobs also pay for opening the file and warming up. Add file opening time and each successive pass duration within each process, then take the median cumulative time at every pass boundary. For uniform IPv6, Wasm stayed ahead through pass 31 starting at pass eight (262,144 queries) on the Node.js 24 host and pass seven (229,376 queries) on the Node.js 26 host. Each pass reused the same addresses.
+
+## Worker pools
+
+Each implementation gets the same number of logical CPUs. With private readers, each Node.js worker opens the file. [Shared readers](/en/node/#run-lookups-in-parallel) open it once and pass a handle to each worker. C++ uses one database copy per thread. Go shares a read-only buffer across goroutines.
+
+Each worker warms up for 15 passes. The pool then runs nine rounds of 786,432 lookups each. The timer includes dispatch and waiting for all workers. Each worker already holds its inputs. The harness verifies each worker's complete output after timing. Sending all results back to a caller would add transfer time.
+
+The table gives medians across four fresh processes. Speedup is relative to each implementation's throughput with one worker. Both hosts together completed 8,153,726,976 timed lookups. The [Node.js 24](/benchmarks/scale-node24.json) and [Node.js 26](/benchmarks/scale-node26.json) reports include every round.
+
+Shared readers led C++ and Go on median throughput in all 72 combinations of host, input and worker count. They led in 286 of 288 individual trials. Go led twice with 24 workers on the Node.js 26 host for IPv6 range starts.
+
+Median rate takes the middle of nine round rates. The 9-round rate divides all 7,077,888 timed lookups by the total time of those rounds, including slower ones. Both measures take the median across four processes last.
+
+At 12 workers, shared Wasm exceeded the fastest C++ and Go rates across all six pool sizes on both measures for all 12 workloads across the two hosts. Some results were close. For hot IPv4 on the Node.js 24 host, the shared median was 41.68 million lookups/s compared with 41.66 million/s for C++ at 24 workers. Individual trials overlap.
+
+Increasing the shared pool from eight to 24 workers raised uniform IPv6 throughput from 30.32 to 45.43 million lookups/s on the Node.js 24 host and from 19.43 to 31.23 million/s on the Node.js 26 host. For IPv6, sharing saved 233 to 250 MiB of peak process memory at eight workers and 803 to 825 MiB at 24 workers compared with private copies. Go had the shortest setup time and lowest peak memory at both pool sizes.
+
+At eight workers, the pool processes 11,010,048 queries including warmup. For each run, add setup, warmup and all nine timed rounds. On the Node.js 26 host with uniform IPv6, the median total was 829 ms for shared readers, 992 ms for private readers, 1,132 ms for Go and 1,500 ms for C++. These times exclude process launch, gaps between rounds and returning the strings to the caller.
+
+## Worker messages
+
+The shared pool splits each batch of 32,768 addresses among its workers. Each calls `searchMany` on its slice and sums the lengths of the returned strings. Only the message payloads change.
+
+| Mode | Input source | Data returned to the caller |
+| --- | --- | --- |
+| `local` | Worker holds the addresses | Count and total length |
+| `send` | Main thread sends the addresses | Count and total length |
+| `collect` | Worker holds the addresses | Counts and complete result arrays |
+| `roundtrip` | Main thread sends the addresses | Counts and complete result arrays |
+
+Each mode runs 12 warmup batches and 24 timed batches. Timing includes waiting for every reply and merging any arrays in input order. To choose a pool size, compare throughput, P90 batch latency and CPU time per lookup. The [Node.js 24](/benchmarks/messages-node24.json) and [Node.js 26](/benchmarks/messages-node26.json) reports give all three measurements per process.
+
+The chart covers uniform IPv6 and random range starts for both families. For uniform IPv6, `roundtrip` throughput peaked at 12 workers on both hosts, at 7.44 and 8.46 million lookups per second respectively. At 24 workers the pools used more CPU time per lookup and throughput fell to 5.86 and 7.45 million.
+
+## Browser workers
+
+Select a browser, then choose range starts or uniform addresses. The three engines ran on the Node.js 26 host with eight logical CPUs available at every pool size. The [shared worker example](/en/worker/) requires cross-origin isolation.
+
+The page loads the database and addresses before timing setup. Each worker warms up for eight passes. The pool then completes seven rounds of 262,144 queries. The chart gives the median of three trials. Each worker returns counts during timing and verifies the complete output against Go afterward.
+
+| Uniform IPv6, 8 workers | [Shared Wasm](https://github.com/Alice39s/ip2region.wasm) | [Private Wasm](https://github.com/Alice39s/ip2region.wasm) | [ip2region](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) |
+| --- | ---: | ---: | ---: |
+| [Chromium](/benchmarks/workers-chromium.json) | 19.43 | 18.19 | 1.03 |
+| [Firefox](/benchmarks/workers-firefox.json) | 13.93 | 17.69 | 1.02 |
+| [WebKit](/benchmarks/workers-webkit.json) | 20.32 | 16.72 | 0.25 |
+
+Rates are in millions of lookups per second. Shared Wasm led [ip2region@4.0.1](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) in all 36 combinations of engine, worker count, family and distribution. It exceeded private Wasm in 25.
+
+## Cold start
+
+`bench:startup` times file opening through the first result for `1.0.8.42` or `2001:200:101::` in a fresh process. Each entry shows the median total for 12 trials. The OS can reuse cached file pages. Process launch and module imports finish before timing. Each process can use 16 logical CPUs. `openFile` reads up to four ranges concurrently.
+
+| Host | [Wasm](https://github.com/Alice39s/ip2region.wasm) | [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) | [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) |
+| --- | ---: | ---: | ---: |
+| [Node.js 24](/benchmarks/startup-node24.json) / IPv4 | 8.38 ms | 5.64 ms | 5.26 ms |
+| Node.js 24 / IPv6 | 13.14 ms | 17.21 ms | 17.52 ms |
+| [Node.js 26](/benchmarks/startup-node26.json) / IPv4 | 10.31 ms | 9.83 ms | 9.18 ms |
+| Node.js 26 / IPv6 | 23.15 ms | 35.47 ms | 31.48 ms |
+
+Wasm returned the first IPv6 result soonest on both hosts. Go led for IPv4. Once the file was open, C++ and Go completed the first lookup faster for both families.
+
+## Memory use
+
+`loadKiB` measures the change in resident memory across file opening. `peakKiB` comes from Linux `VmHWM` and includes the runtime, input, database and caches. C++ and Go used less peak process memory than Node.js in all 12 single-CPU cases.
+
+`bench:load` runs nine fresh processes per loader on one logical CPU. Opening the full IPv6 database with `openFile` took 25.65 ms on [Node.js 24](/benchmarks/load-node24.json) and 41.31 ms on [Node.js 26](/benchmarks/load-node26.json). The median RSS increases were 41.9 and 41.5 MiB respectively. Reading a Buffer and then calling `createSearcher` took 48.70 ms and 73.20 ms.
+
+## Choose an input
+
+`bench:inputs` rotates methods in one process for 24 warmups and 36 timed rounds. It checks every result against the same list of addresses. If IPv6 network bytes are already available, `searchBytes` avoids text parsing. For uniform IPv6 in Uint8Array form, the median was 119.0 ns on [Node.js 24](/benchmarks/inputs-node24.json) and 159.2 ns on [Node.js 26](/benchmarks/inputs-node26.json).
+
+With an array of IPv4 integers ready, `searchIPv4Batch` had the lowest time per address in all six cases. Converting strings to integers would add to that cost.
+
+## Reproduce
+
+On Linux x64, install Node.js, Rust with the `wasm32-unknown-unknown` and `wasm32-wasip1-threads` targets, Go, g++ with C++20 support and the node-gyp prerequisites. Point `IP2REGION_ROOT` at the [pinned checkout](/en/data/) containing `data`, `binding/cpp` and `binding/golang`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run test:data
+pnpm --filter ip2region-wasm-comparison run build:addon
+taskset -c 3 pnpm run bench:compare
+node bench/distribution.mjs
+taskset -c 3 pnpm run bench:repeat
+taskset -c 0-15 pnpm run bench:startup
+pnpm run bench:scale 3 4 5 6 7 8 9 10 0 1 2 11 12 13 14 15 16 17 18 19 20 21 22 23
+node bench/capacity.mjs .scratch/bench/scale.json
+node bench/messages.mjs
+taskset -c 3 pnpm run bench:load
+taskset -c 3 pnpm run bench:inputs
+taskset -c 3 pnpm run bench
+taskset -c 3 pnpm run bench:browser
+for engine in chromium firefox webkit
+do
+  taskset -c 8-15 node bench/web-workers.mjs "$engine"
+done
+```
+
+Pass 1, 2, 4, 8, 12 or 24 logical CPU IDs available on your host to `bench:scale`. The parallel and browser tests read `.scratch/bench/results.json` from `bench:compare`. The `bench` command uses mitata to compare input types. The `bench:browser` command requires all three Playwright engines.

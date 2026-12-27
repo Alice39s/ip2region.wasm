@@ -1,0 +1,137 @@
+---
+title: 性能测试
+description: 对比 ip2region.wasm、官方 C++ 和 Go 绑定及四个 npm 包的查询耗时。切换地址族和输入分布，查看多核吞吐量、启动耗时和内存峰值。
+---
+
+## 单线程测试
+
+官方 [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) 和 [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) 绑定都将整份 XDB 读入内存。两者均取自上游提交 [6a53f6ac](https://github.com/lionsoul2014/ip2region/commit/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f)，比 [v3.19.0](https://github.com/lionsoul2014/ip2region/tree/v3.19.0) 多 55 次提交。[C++ 测试程序](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.cc)使用 `xdb::search_t` 的 `policy_content` 模式。[Go 测试程序](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.go)调用 `xdb.NewWithBuffer` 和 `Search`。[JavaScript 测试程序](https://github.com/Alice39s/ip2region.wasm/blob/main/bench/lookup.mjs)调用各包的公开接口。其中 [ip2region-ts](https://github.com/icelib/node-ip2region/tree/9b2fc1726bc0bdb0356d6ee994c159165398670f) 只参与 IPv4 测试。
+
+单线程图表使用同一台主机上各实现的一次完整测试。每轮查询 32,768 个字符串地址，返回原始地区记录。首轮之后预热 15 轮，再测量 15 轮。每轮用总耗时除以查询次数。中位数和 p90 分别取排序后的第 8 和第 14 个值，反映整轮平均耗时的波动。
+
+| 输入 | 抽取方法 | 结果的适用范围 |
+| --- | --- | --- |
+| 随机网段 | 从原始文本有放回地抽取区间起点 | 长短区间被选中的机会相同 |
+| 重复热点 | 从前 64 个网段样本中反复抽取 | 多次使用已解码的地区字符串 |
+| 均匀地址 | 随机生成完整的 32 位或 128 位地址 | IPv6 的大段保留地址占比较高 |
+
+这些合成样本使用相同的完整 XDB 和输入顺序。测试程序等待异步调用完成，从对象中取出地区字符串。计时后按顺序写出每条记录，与 Go 的输出核对 SHA-256 摘要。发现差异时终止比较。
+
+均匀抽取的 32,768 个 IPv6 地址互不相同，其中 32,695 个返回同一条地区记录，整组只有 42 种非空结果。改用随机网段起点，非空结果有 20,401 种。评估解码成本时，请同时查看这两组数据。
+
+两台 Linux x64 主机的 CPU 和编译器不同，比较时请选定同一台主机。各实现内部的字段转换成本计入查询。12 组中，Wasm 的预热中位数和 p90 均低于同组其他 npm 包。
+
+[浏览器测试](/benchmarks/browsers.json)从内存中的数据库字节开始计时。Chromium、Firefox 和 WebKit 共 18 组，Wasm 打开数据库用时更短，预热后的中位数和 p90 都更低。Firefox 首轮查询 IPv4 随机网段起点和均匀地址时，[ip2region@4.0.1](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) 更快。网络下载量见[打包体积](/zh/packaging/)。
+
+## 单核复测
+
+`bench:repeat` 每次启动新进程，把 Wasm、C++ 和 Go 的六种执行顺序各跑两遍。下表取每组 12 个中位数的中位数。完整数据见 [Node.js 24](/benchmarks/repeat-node24.json) 和 [Node.js 26](/benchmarks/repeat-node26.json)。
+
+| 均匀 IPv6 | [Wasm](https://github.com/Alice39s/ip2region.wasm) | [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) | [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) |
+| --- | ---: | ---: | ---: |
+| Node.js 24 主机 | 230.0 ns | 450.0 ns | 524.4 ns |
+| Node.js 26 主机 | 183.7 ns | 458.3 ns | 617.6 ns |
+
+两台机器共 12 组，Wasm 每组的预热中位数和 p90 都最低。逐次比较 144 次复测，Wasm 有 141 次中位数最低，140 次 p90 最低。首轮查询中，Go 有 12 组更快，C++ 有 10 组更快。
+
+短任务还要计入加载和预热。逐个进程把打开文件、首轮和后续每轮的耗时相加，再对每一轮的累计耗时取中位数。均匀 IPv6 在 Node.js 24 主机上从第 8 轮（262,144 次）开始由 Wasm 领先，Node.js 26 主机从第 7 轮（229,376 次）开始领先，均持续到第 31 轮。每轮使用同一批地址。
+
+## 多核测试
+
+每个实现分配相同数量的逻辑 CPU。独立模式下，每个 Node.js Worker 各自打开文件。[共享模式](/zh/node/#用工作线程并行查询)只读取一次数据库，再把句柄分给各线程。C++ 每个线程自带一份数据库，Go 的各个协程共用一个只读缓冲区。
+
+每个工作线程预热 15 轮。整个线程池再测 9 轮，每轮共查 786,432 次。计时包含分派和等待全部查询完成。地址已经在各线程内，测试不计向调用方传回全部字符串的时间。每个线程在计时后单独核对完整输出。
+
+表中每个数值取 4 个新进程的中位数。加速比以同一实现只用一个工作线程的吞吐量为基准。两台机器共完成 8,153,726,976 次计时查询。逐轮记录见 [Node.js 24](/benchmarks/scale-node24.json) 和 [Node.js 26](/benchmarks/scale-node26.json)。
+
+共享模式在两台主机的 72 组测试中，吞吐量中位数都高于 C++ 和 Go。逐次比较 288 次测试，有 286 次同时领先。另两次由 Go 领先，都出现在 Node.js 26 主机用 24 个线程查询 IPv6 网段起点时。
+
+单轮吞吐量取每个进程 9 轮的中位数，九轮吞吐量用 7,077,888 次查询除以这 9 轮的总耗时。两项都在计算后取 4 个进程的中位数。用后一项可以看到较慢轮次对整批查询的影响。
+
+在各档线程数中分别取 C++ 和 Go 的最高成绩，12 个共享 Wasm 线程在两台主机的 12 组测试里，两项吞吐量都高于这两种实现。部分结果很接近。Node.js 24 主机查询热点 IPv4 时，共享模式的单轮吞吐量为每秒 4,168 万次，24 线程 C++ 为 4,166 万次。单次测试的名次会变化。
+
+查询均匀 IPv6 时，Node.js 24 主机从 8 个线程增加到 24 个线程，共享模式每秒完成的查询从 3,032 万次升至 4,543 万次。Node.js 26 主机从 1,943 万次升至 3,123 万次。与各自加载相比，共享 IPv6 数据库使 8 个线程的进程内存峰值降低 233 至 250 MiB，24 个线程降低 803 至 825 MiB。两种线程数下，Go 启动最快，内存峰值也最低。
+
+8 个线程计入预热共查询 11,010,048 次。每次测试把线程池启动、预热和 9 轮计时相加，再取中位数。Node.js 26 主机查询均匀 IPv6 时，Wasm 共享模式用时 829 ms，独立模式 992 ms，Go 1,132 ms，C++ 1,500 ms。这里不计进程启动、轮次间隔和回传字符串的时间。
+
+## 消息传递
+
+主线程每批交给共享线程池 32,768 个地址。各线程对自己的那部分地址调用 `searchMany`，汇总返回的字符串长度。四种模式只改变消息内容。
+
+| 模式 | 地址来源 | 返回主线程的数据 |
+| --- | --- | --- |
+| `local` | 工作线程已有地址 | 条数和字符串总长度 |
+| `send` | 主线程分发地址 | 条数和字符串总长度 |
+| `collect` | 工作线程已有地址 | 统计值和完整结果数组 |
+| `roundtrip` | 主线程分发地址 | 统计值和完整结果数组 |
+
+每种模式预热 12 批，再计时 24 批。主线程收到所有回复并合并结果后停止计时。选线程数时，可比较每秒完成的查询数、整批耗时的 P90 和每次查询消耗的 CPU 时间。进程级数据见 [Node.js 24](/benchmarks/messages-node24.json) 和 [Node.js 26](/benchmarks/messages-node26.json)。
+
+图表提供均匀 IPv6、IPv6 随机网段和 IPv4 随机网段三组数据。均匀 IPv6 的 `roundtrip` 吞吐量在两台主机上都以 12 个 Worker 最高，分别为每秒 744 万和 846 万次。增加到 24 个 Worker 后，吞吐量降至每秒 586 万和 745 万次，单次查询的 CPU 用时也增加了。
+
+## 浏览器并行查询
+
+在图表中选择浏览器，再选择随机网段或均匀地址。三个引擎都运行在 Node.js 26 所在的主机上，各档并行数都可使用 8 个逻辑 CPU。[共享 Worker 示例](/zh/worker/)需要跨源隔离。
+
+页面取得数据库和地址后开始计时。每个 Worker 预热 8 遍，随后整个线程池计时 7 轮，每轮完成 262,144 次查询。图表取 3 次复测的中位数。计时期间 Worker 只返回统计值，计时结束后逐一核对完整结果和 Go 是否一致。
+
+| 均匀 IPv6，8 个 Worker | [Wasm 共享](https://github.com/Alice39s/ip2region.wasm) | [Wasm 独立](https://github.com/Alice39s/ip2region.wasm) | [ip2region](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) |
+| --- | ---: | ---: | ---: |
+| [Chromium](/benchmarks/workers-chromium.json) | 19.43 | 18.19 | 1.03 |
+| [Firefox](/benchmarks/workers-firefox.json) | 13.93 | 17.69 | 1.02 |
+| [WebKit](/benchmarks/workers-webkit.json) | 20.32 | 16.72 | 0.25 |
+
+单位为百万次/秒。按引擎、并行数、地址族和输入分布分成 36 组。Wasm 共享模式的吞吐量中位数在全部 36 组都高于 [ip2region@4.0.1](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0)，其中 25 组高于独立模式。
+
+## 冷启动
+
+`bench:startup` 在新进程中打开文件并查询 `1.0.8.42` 或 `2001:200:101::`，取 12 次总耗时的中位数。操作系统可复用文件缓存。进程启动和模块导入在计时前完成。每个进程可以使用 16 个逻辑 CPU，`openFile` 最多同时读取四段文件。
+
+| 环境 | [Wasm](https://github.com/Alice39s/ip2region.wasm) | [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) | [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) |
+| --- | ---: | ---: | ---: |
+| [Node.js 24](/benchmarks/startup-node24.json) / IPv4 | 8.38 ms | 5.64 ms | 5.26 ms |
+| Node.js 24 / IPv6 | 13.14 ms | 17.21 ms | 17.52 ms |
+| [Node.js 26](/benchmarks/startup-node26.json) / IPv4 | 10.31 ms | 9.83 ms | 9.18 ms |
+| Node.js 26 / IPv6 | 23.15 ms | 35.47 ms | 31.48 ms |
+
+两台主机都是 IPv6 用 Wasm 拿到第一条结果最快，IPv4 用 Go 最快。单独测量文件打开后的第一次查询，C++ 和 Go 在两种地址族上都更快。
+
+## 内存用量
+
+`loadKiB` 记录打开数据库前后进程驻留内存的差值。`peakKiB` 取自 Linux 的 `VmHWM`，包含运行时、数据库、输入和缓存。单核测试中 C++ 和 Go 的进程内存峰值在全部 12 组中均低于 Node.js。
+
+`bench:load` 将进程限制在一个逻辑 CPU，每个入口启动 9 个新进程。读取完整 IPv6 数据库时，[Node.js 24](/benchmarks/load-node24.json) 和 [Node.js 26](/benchmarks/load-node26.json) 的 `openFile` 分别用了 25.65 ms 和 41.31 ms，驻留内存分别增加了 41.9 MiB 和 41.5 MiB。先读取 Buffer 再调用 `createSearcher`，耗时分别为 48.70 ms 和 73.20 ms。
+
+## 选择输入
+
+`bench:inputs` 在同一进程中轮换各入口，预热 24 轮、测量 36 轮。每个入口都用相同的地址逐条核对结果。已有 IPv6 网络字节时，`searchBytes` 可以省去文本解析。均匀 IPv6 使用 Uint8Array 时，[Node.js 24](/benchmarks/inputs-node24.json) 和 [Node.js 26](/benchmarks/inputs-node26.json) 的中位数分别为 119.0 ns 和 159.2 ns。
+
+已有 IPv4 整数数组时，六组测试中 `searchIPv4Batch` 的每地址耗时都最低。这里不计文本转换成本。
+
+## 复现步骤
+
+在 Linux x64 上准备 Node.js、Rust 的 `wasm32-unknown-unknown` 和 `wasm32-wasip1-threads` 两个目标、Go、支持 C++20 的 g++ 和 node-gyp 工具链。将 `IP2REGION_ROOT` 指向[固定上游版本](/zh/data/)，保留 `data`、`binding/cpp` 和 `binding/golang`。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run test:data
+pnpm --filter ip2region-wasm-comparison run build:addon
+taskset -c 3 pnpm run bench:compare
+node bench/distribution.mjs
+taskset -c 3 pnpm run bench:repeat
+taskset -c 0-15 pnpm run bench:startup
+pnpm run bench:scale 3 4 5 6 7 8 9 10 0 1 2 11 12 13 14 15 16 17 18 19 20 21 22 23
+node bench/capacity.mjs .scratch/bench/scale.json
+node bench/messages.mjs
+taskset -c 3 pnpm run bench:load
+taskset -c 3 pnpm run bench:inputs
+taskset -c 3 pnpm run bench
+taskset -c 3 pnpm run bench:browser
+for engine in chromium firefox webkit
+do
+  taskset -c 8-15 node bench/web-workers.mjs "$engine"
+done
+```
+
+`bench:scale` 接受 1、2、4、8、12 或 24 个逻辑 CPU 编号。请换成当前主机可用的编号。`bench:compare` 写入 `.scratch/bench/results.json`，并行测试和浏览器测试需要这份结果。`bench` 使用 mitata 比较不同输入类型。`bench:browser` 需要 Playwright 的三个浏览器引擎。

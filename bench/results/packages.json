@@ -1,0 +1,86 @@
+[
+  {
+    "name": "ip2region.wasm",
+    "version": "0.0.0-dev.0",
+    "integrity": "sha512-2dmXV04PxZoRTeq5uu0cB+zwJWEUZhaLtVom5gbURFfmJCKibhNOKWkuAntfgj5udeuuTkPS2S0JkzSdm/yACw==",
+    "packed": 32057,
+    "unpacked": 94003,
+    "database": 0,
+    "javascript": 37527,
+    "types": 8700,
+    "wasm": 17589,
+    "bundle": {
+      "path": "ip2region.wasm",
+      "symbol": "createSearcher",
+      "bytes": 14277,
+      "gzip": 7115,
+      "external": []
+    }
+  },
+  {
+    "name": "ip2region",
+    "version": "4.0.1",
+    "integrity": "sha512-Tt0hl/UQhhgE9HFdm9IO5WPjLPHpmgqcV94+WWGTHOR5OB2lLda4Hb/PqFaq1+j1Fg+AYaOvoQUycFfXXuezKw==",
+    "packed": 12246253,
+    "unpacked": 48933504,
+    "database": 48400455,
+    "javascript": 128473,
+    "types": 26772,
+    "wasm": 0,
+    "bundle": {
+      "path": "ip2region/formats/ip2region-xdb",
+      "symbol": "createXDB",
+      "bytes": 6276,
+      "gzip": 3068,
+      "external": []
+    }
+  },
+  {
+    "name": "ip2region-ts",
+    "version": "2.0.1",
+    "integrity": "sha512-zZkNgAUVlneofpRu/cYhjrZ/fVLX5/9sYoW0Ha+OqAt4LGFsyuAiynRnmw0JY/CMfa1DamD/AmqJ5hfXRpjCTA==",
+    "packed": 5104639,
+    "unpacked": 11091624,
+    "database": 11070083,
+    "javascript": 13080,
+    "types": 2816,
+    "wasm": 0,
+    "bundle": {
+      "path": "ip2region-ts",
+      "symbol": "newWithBuffer",
+      "bytes": 1976,
+      "gzip": 1012,
+      "external": ["path", "url", "buffer", "fs", "path", "process"]
+    }
+  },
+  {
+    "name": "ip2region.js",
+    "version": "3.2.2",
+    "integrity": "sha512-zOgJvSWdN8Lce5ERu6i+hKVVM/GAJd4MjZOGQsgFsK20eHxpIIFKPdk6Xtx24DTXr6OjSTVvUo5LUWyhzfwK2g==",
+    "packed": 10785,
+    "unpacked": 39980,
+    "database": 0,
+    "javascript": 16886,
+    "types": 3115,
+    "wasm": 0,
+    "bundle": {
+      "path": "ip2region.js",
+      "symbol": "newWithBuffer",
+      "bytes": 4276,
+      "gzip": 1711,
+      "external": ["fs", "fs"]
+    }
+  },
+  {
+    "name": "ts-ip2region2",
+    "version": "1.22.0",
+    "integrity": "sha512-HPmi8ZopBelLdQRIR0v7S6r8ptGKzrMFrqzgITkDyKx6bjoYmYSXsY1qs3ia2CFVkdzZktASXzFBe06vx1JN1Q==",
+    "packed": 5943425,
+    "unpacked": 6002789,
+    "database": 0,
+    "javascript": 6516,
+    "types": 1951,
+    "wasm": 0,
+    "bundle": null
+  }
+]

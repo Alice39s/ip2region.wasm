@@ -1,0 +1,147 @@
+---
+title: API reference
+description: Open an XDB, look up one or more addresses and distinguish a miss from an input or database error.
+---
+
+## Load a database
+
+Each successful load returns a `Searcher`. Its `family` is `4 | 6` and `byteLength` is the file size in bytes. The instance retains the data needed for lookups.
+
+| Function | Returns | Input |
+| --- | --- | --- |
+| `createSearcher(source)` | `Searcher` | `ArrayBuffer` or `Uint8Array`, including a Node.js Buffer |
+| `fromResponse(response)` | `Promise<Searcher>` | A successful response with an unread body |
+| `fromStream(chunks, byteLength)` | `Promise<Searcher>` | A stream of byte chunks and the decoded file size |
+| `openFile(path)` | `Promise<Searcher>` | A path string or file URL, available from `/node` |
+| `openFileSync(path)` | `Searcher` | The same path or URL, blocking until the file closes |
+| `fromModule(module, source)` | `Searcher` | A compiled `kernel.wasm` and database bytes, available from `/core` or the main entry |
+
+`Database` is `ArrayBuffer | Uint8Array`. Passing a view copies only its byte range. `DatabaseResponse` requires `ok`, `status` and an asynchronous `arrayBuffer()`. Pass an unconsumed response.
+
+`fromStream` reads an `AsyncIterable<Uint8Array>` and writes each chunk into Wasm memory. It throws `RangeError` for short or oversized input and propagates stream errors. The [browser example](/en/browser/) uses `File.size` for the exact byte count.
+
+```ts
+import { createSearcher, type Database, type Searcher } from 'ip2region.wasm'
+
+function load(bytes: Database): Searcher {
+  return createSearcher(bytes)
+}
+```
+
+## Shared databases
+
+Use a compiled `ip2region.wasm/shared.wasm` from the same package. Each producer returns a `SharedDatabase` handle with read-only `family` and `byteLength` properties. Both `/shared` and `/node` export this type.
+
+| Function | Returns | Input |
+| --- | --- | --- |
+| `createSharedDatabase(module, source)` | `SharedDatabase` | `/shared` copies the supplied `Database` once |
+| `openSharedFile(module, path)` | `Promise<SharedDatabase>` | `/node` reads a path or file URL directly into shared memory |
+| `fromShared(handle)` | `Searcher` | Each worker attaches once using `/node` in Node.js or `/shared` on the web |
+
+Send handles by structured clone to trusted workers. Keep the backing memory read-only. Each attachment reserves two 64 KiB pages until the last reference to the shared memory disappears. The searcher exposes all methods below. See the [Node.js pool](/en/node/#run-lookups-in-parallel) and [browser isolation requirements](/en/worker/#share-an-xdb-across-workers).
+
+## Single lookups
+
+| Method | Input | Meaning |
+| --- | --- | --- |
+| `search(ip)` | `string` | A dotted decimal IPv4 or an IPv6 literal |
+| `searchBytes(ip)` | `Uint8Array` | 4 or 16 bytes in network order |
+| `searchIPv4(ip)` | `number` | An unsigned IPv4 integer from 0 to 4294967295 |
+
+Each method returns `string | null` synchronously. Both endpoints are inclusive. Use the same address family as the database. Omit brackets, ports, zone IDs and surrounding whitespace.
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile('./ip2region_v4.xdb')
+console.log(db.search('1.0.8.42'))
+console.log(db.searchBytes(Uint8Array.of(1, 0, 8, 42)))
+console.log(db.searchIPv4(0x0100082a))
+```
+
+## Batch lookups
+
+`searchMany(ips: Iterable<string>)` takes an iterable of addresses. `searchIPv4Batch(ips: Uint32Array)` accepts numeric IPv4 values. It sends up to 1024 values per kernel call, splitting longer inputs automatically.
+
+Both methods return `(string | null)[]` in input order, preserving duplicates. Invalid input throws and the caller receives no partial result. Validate numbers before constructing a `Uint32Array` because JavaScript coerces values during construction.
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile('./ip2region_v4.xdb')
+const addresses = Uint32Array.of(0x0100082a, 0x01000408)
+const rows = db.searchIPv4Batch(addresses)
+console.log(rows)
+// The second result is null with the IPv4 fixture.
+```
+
+## Packed IPv6 addresses
+
+When the input already contains consecutive IPv6 addresses in network order, each worker can reuse a single 16-byte array. Both `Uint32Array` views use the same host byte order, so copying four words preserves all 16 bytes. `searchBytes` returns synchronously. The next lookup can overwrite the array. With the [sample database](/en/data/), this example looks up `2001:200:101::` and `::` in order, returning the Tokyo record and `null`.
+
+```ts
+import type { Searcher } from 'ip2region.wasm'
+import { openFile } from 'ip2region.wasm/node'
+
+function visitIPv6(db: Searcher, bytes: Uint8Array, visit: (region: string | null) => void) {
+  if (db.family !== 6) throw new TypeError('Expected an IPv6 database')
+  if (bytes.byteLength % 16 || bytes.byteOffset % 4) {
+    throw new RangeError('Expected whole IPv6 addresses at a four-byte boundary')
+  }
+
+  const source = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4)
+  const address = new Uint8Array(16)
+  const words = new Uint32Array(address.buffer)
+  for (let i = 0; i < source.length; i += 4) {
+    words[0] = source[i]!
+    words[1] = source[i + 1]!
+    words[2] = source[i + 2]!
+    words[3] = source[i + 3]!
+    visit(db.searchBytes(address))
+  }
+}
+
+const db = await openFile('./ip2region_v6.xdb')
+const block = new Uint8Array(32)
+block.set([0x20, 0x01, 0x02, 0x00, 0x01, 0x01])
+visitIPv6(db, block, (region) => console.log(region))
+```
+
+## Dual stack
+
+`dualStack(ipv4, ipv6)` accepts two loaded instances in that order. The returned `DualStack` exposes `search` and `searchMany`. Literals containing a colon use the IPv6 database, including IPv4-mapped IPv6 addresses.
+
+```ts
+import { dualStack } from 'ip2region.wasm'
+import { openFile } from 'ip2region.wasm/node'
+
+const both = dualStack(
+  await openFile('./ip2region_v4.xdb'),
+  await openFile('./ip2region_v6.xdb'),
+)
+console.log(both.searchMany(['1.0.8.42', '2001:200:101::']))
+```
+
+## Region fields
+
+`parseRegion(raw: string): Region` splits five pipe-separated columns into `country`, `province`, `city`, `isp` and `countryCode`. Each field is a string. This preserves `0`, empty fields and `Reserved`. Keep the raw value for a custom schema.
+
+```ts
+import { parseRegion } from 'ip2region.wasm/region'
+
+const raw = 'Australia|Queensland|Brisbane|0|AU'
+console.log(parseRegion(raw).city) // Brisbane
+```
+
+## Results and exceptions
+
+| Condition | Result |
+| --- | --- |
+| Valid address outside all indexed ranges | `null` |
+| Invalid address, wrong family, wrong argument type or field count | `TypeError` |
+| Truncated file, unsupported header, invalid index, region pointer or UTF-8 | `RangeError` |
+| Shared handle with a different family or length from the installed database | `TypeError` |
+| HTTP response with a false `ok` flag | `Error` with the HTTP status |
+| File, network, compilation or instantiation failure | Original exception |
+
+Initialization checks the header and every vector for bounds and alignment. If one record covers a whole prefix, the kernel replaces that vector with its region offset and length. It checks the remaining region pointers on lookup and validates UTF-8 during decoding. For full verification see [data and updates](/en/data/).

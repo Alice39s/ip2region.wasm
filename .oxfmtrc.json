@@ -1,0 +1,15 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/*.mdx",
+    "pnpm-lock.yaml",
+    "website/.next/**",
+    "website/out/**",
+    "website/.source/**",
+    "target/**",
+    ".scratch/**",
+    "dist/**"
+  ]
+}

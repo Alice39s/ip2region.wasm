@@ -1,0 +1,177 @@
+[
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "entry": "unused",
+    "bytes": 0,
+    "gzip": 0
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "entry": "fields",
+    "bytes": 208,
+    "gzip": 186
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "entry": "core",
+    "bytes": 2548,
+    "gzip": 1330
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "entry": "embedded",
+    "bytes": 14277,
+    "gzip": 7115
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "entry": "shared",
+    "bytes": 3551,
+    "gzip": 1706
+  },
+  {
+    "name": "vite",
+    "version": "8.4.6",
+    "entry": "unused",
+    "bytes": 0,
+    "gzip": 0
+  },
+  {
+    "name": "vite",
+    "version": "8.4.6",
+    "entry": "fields",
+    "bytes": 385,
+    "gzip": 275
+  },
+  {
+    "name": "vite",
+    "version": "8.4.6",
+    "entry": "core",
+    "bytes": 3523,
+    "gzip": 1589
+  },
+  {
+    "name": "vite",
+    "version": "8.4.6",
+    "entry": "embedded",
+    "bytes": 15584,
+    "gzip": 7458
+  },
+  {
+    "name": "vite",
+    "version": "8.4.6",
+    "entry": "shared",
+    "bytes": 4839,
+    "gzip": 2007
+  },
+  {
+    "name": "rollup",
+    "version": "5.2.1",
+    "entry": "unused",
+    "bytes": 1,
+    "gzip": 21
+  },
+  {
+    "name": "rollup",
+    "version": "5.2.1",
+    "entry": "fields",
+    "bytes": 214,
+    "gzip": 192
+  },
+  {
+    "name": "rollup",
+    "version": "5.2.1",
+    "entry": "core",
+    "bytes": 2576,
+    "gzip": 1319
+  },
+  {
+    "name": "rollup",
+    "version": "5.2.1",
+    "entry": "embedded",
+    "bytes": 14327,
+    "gzip": 7138
+  },
+  {
+    "name": "rollup",
+    "version": "5.2.1",
+    "entry": "shared",
+    "bytes": 3601,
+    "gzip": 1691
+  },
+  {
+    "name": "webpack",
+    "version": "5.114.4",
+    "entry": "unused",
+    "bytes": 0,
+    "gzip": 0
+  },
+  {
+    "name": "webpack",
+    "version": "5.114.4",
+    "entry": "fields",
+    "bytes": 207,
+    "gzip": 185
+  },
+  {
+    "name": "webpack",
+    "version": "5.114.4",
+    "entry": "core",
+    "bytes": 2518,
+    "gzip": 1298
+  },
+  {
+    "name": "webpack",
+    "version": "5.114.4",
+    "entry": "embedded",
+    "bytes": 14241,
+    "gzip": 7060
+  },
+  {
+    "name": "webpack",
+    "version": "5.114.4",
+    "entry": "shared",
+    "bytes": 3511,
+    "gzip": 1665
+  },
+  {
+    "name": "bun",
+    "version": "1.5.0",
+    "entry": "unused",
+    "bytes": 0,
+    "gzip": 0
+  },
+  {
+    "name": "bun",
+    "version": "1.5.0",
+    "entry": "fields",
+    "bytes": 208,
+    "gzip": 186
+  },
+  {
+    "name": "bun",
+    "version": "1.5.0",
+    "entry": "core",
+    "bytes": 2550,
+    "gzip": 1331
+  },
+  {
+    "name": "bun",
+    "version": "1.5.0",
+    "entry": "embedded",
+    "bytes": 14279,
+    "gzip": 7116
+  },
+  {
+    "name": "bun",
+    "version": "1.5.0",
+    "entry": "shared",
+    "bytes": 3559,
+    "gzip": 1709
+  }
+]

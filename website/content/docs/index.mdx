@@ -1,0 +1,53 @@
+---
+title: 快速开始
+description: 在 Node.js 或浏览器里读取一份 XDB，查询 IPv4 和 IPv6 地址的归属地。
+---
+
+## 试查一条地址
+
+在[本地查询](/zh/playground/)中点击 IPv4 或 IPv6 即可下载并打开官方数据库，也可以选择自己的 XDB 文件。页面会填入对应的示例地址，点击**查询**即可在浏览器里查看结果。
+
+## 安装开发包
+
+按[构建说明](https://github.com/Alice39s/ip2region.wasm/blob/main/README.zh-CN.md#构建开发包)在测试机上执行 `pnpm run check`。把 `.scratch/consumer/` 下生成的 `.tgz` 文件复制到应用目录，再按实际文件名安装。
+
+```sh tab="pnpm"
+pnpm add ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="npm"
+npm install ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="Yarn"
+yarn add ip2region.wasm@file:./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="Bun"
+bun add ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+将下面的示例保存为 `lookup.mjs`，把 [IPv4 样本](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v4.xdb)放在同一目录。
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile(new URL('./ip2region_v4.xdb', import.meta.url))
+console.log(db.search('1.0.8.42'))
+// 中国|广东省|广州市|中国电信|CN
+```
+
+`openFile` 在文件读完后关闭文件。后续查询都在内存中完成。每个服务进程或 Worker 复用一个查询实例。返回 `null` 表示地址有效且库中没有匹配的记录。
+
+执行 `node lookup.mjs`。使用 [Yarn Plug’n’Play](/zh/packaging/) 的项目执行 `yarn node lookup.mjs`。
+
+## 在浏览器中使用
+
+```ts
+import { fromResponse } from 'ip2region.wasm'
+
+const db = await fromResponse(await fetch('/data/ip2region_v4.xdb'))
+const region = db.search('1.0.8.42')
+```
+
+应用负责提供数据库文件和访问权限。主入口按需编译内嵌的 Wasm，调用方只需指定数据库位置。

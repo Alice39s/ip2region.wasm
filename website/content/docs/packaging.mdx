@@ -1,0 +1,91 @@
+---
+title: 打包与类型
+description: 按运行环境选择入口，检查类型解析和 tree shaking 后实际进入应用的代码。
+---
+
+## 入口选择
+
+| 导入路径 | 用途 | 内嵌 Wasm |
+| --- | --- | --- |
+| `ip2region.wasm` | 字节、HTTP、双栈和字段查询 | 使用默认加载器时包含 |
+| `ip2region.wasm/node` | 读取文件或连接共享数据库 | 普通文件内嵌，共享数据库另行提供 |
+| `ip2region.wasm/shared` | 创建共享数据库或连接已有句柄 | 独立提供 |
+| `ip2region.wasm/core` | 宿主提供已编译模块，组合双栈 | 独立提供 |
+| `ip2region.wasm/region` | 拆分默认的五列地区字符串 | 独立的字段函数 |
+| `ip2region.wasm/kernel.wasm` | 交给宿主或打包器的二进制资源 | 资源本身 |
+| `ip2region.wasm/shared.wasm` | 共享数据库专用的二进制资源 | 需要共享内存 |
+
+浏览器入口只依赖 Web 平台 API。文件入口使用 `node:fs` 和 `node:buffer`。仅在服务端模块中导入 `/node`。[浏览器 Worker](/zh/worker/) 从 `/shared` 导入共享数据库接口。内核和加载器须来自同一版本。
+
+## Yarn Plug’n’Play
+
+用 `yarn node lookup.mjs` 运行[快速开始](/zh/)中的示例。Yarn 4 的 `YN0092` 提示 ESM 加载器仍处于实验阶段。单独加载内核时，文件可能位于 Yarn 的 ZIP 缓存中。CommonJS 使用 `require.resolve('ip2region.wasm/kernel.wasm')` 获取路径。ESM 可先通过 `node:module` 的 `createRequire(import.meta.url)` 创建 `require`。
+
+## 浏览器实际加载的代码
+
+以下数据来自 esbuild 0.28.2。构建时开启压缩、ESM 输出和 tree shaking。体积只统计示例最终保留的模块，数据库、HTTP 头和应用自身的代码另计。
+
+| 导入方式 | 压缩后 | gzip |
+| --- | --- | --- |
+| 导入主入口后未使用 | 0 B | 空文件 |
+| 主入口的 `parseRegion` | 208 B | 186 B |
+| `/core` 的 `fromModule` | 2,548 B | 1,330 B |
+| `/shared` 的 `createSharedDatabase` 和 `fromShared` | 3,551 B | 1,706 B |
+| 主入口的 `createSearcher` | 14,277 B | 7,115 B |
+
+默认加载器把普通内核嵌入 JavaScript。预编译入口还要单独计算外部资源的体积。未经压缩的 `kernel.wasm` 为 8,640 字节，`shared.wasm` 为 8,949 字节。普通入口可在未开启跨源隔离的页面上使用。
+
+## TypeScript
+
+JavaScript 入口的 `exports` 分别为 `import` 和 `require` 提供 `.d.mts` 和 `.d.cts`。类型导入使用 `import type`。Node.js 项目可用 `NodeNext`，Vite 等打包项目可用 `Bundler` 模块解析。`/node` 和 `/shared` 可以交换同一版本创建的 `SharedDatabase` 句柄，即使创建和查询分别使用 ESM 和 CommonJS。
+
+```ts
+import type { Region, Searcher } from 'ip2region.wasm'
+import { parseRegion } from 'ip2region.wasm/region'
+
+export function lookup(db: Searcher, ip: string): Region | null {
+  const raw = db.search(ip)
+  return raw === null ? null : parseRegion(raw)
+}
+```
+
+`kernel.wasm` 的导入类型取决于加载器。返回 URL 的加载器需要先请求资源并编译。返回 `WebAssembly.Module` 的加载器可直接配合 `fromModule`。不能把 URL 字符串当成模块。
+
+## 检查打包结果
+
+包声明 `sideEffects: false`，编译内核推迟到第一次加载数据库。优先使用 ESM 具名导入，打包后在体积报告中确认实际引用。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run test:bundle
+pnpm run test:package
+```
+
+`test:bundle` 单独检查表中的每种导入方式。字段工具只保留地区模块，预编译入口不含内嵌 Wasm 的解码代码，普通查询入口不含共享内存的分配代码。
+
+`test:package` 生成 tarball，核对文件清单后，把同一份压缩包交给 publint 和 Are the types wrong 检查。后者使用包内声明，分别检查五个 JavaScript 入口在 Node10、Node16 CommonJS、Node16 ESM 和 Bundler 下的解析结果。这里的名称指 TypeScript 的模块解析方式。在 Node.js 中运行时需使用 22 或更高版本。
+
+脚本随后离线安装这个包，执行查询和类型测试。浏览器消费端不用 Node 类型，Node.js 消费端不加载 DOM 类型。类型测试还检查误用，例如将可能为空的查询结果直接赋给 `string`。
+
+## 从安装包验证 tree shaking
+
+完成 `test:package` 后，用五种打包器验证同一份已安装的开发包。此步骤需要 Bun 和三个 Playwright 浏览器引擎。
+
+```sh
+pnpm run test:bundlers --bun
+```
+
+每种打包器分别构建五个独立的入口。表中为输出的 JavaScript 字节数。Rollup 保留源码排版，Vite 库模式保留含 pnpm 安装路径的注释，其他工具使用生产压缩。可在同一行内比较各入口的体积。
+
+| 工具 | 未使用 | 字段 | 外部内核 | 内嵌内核 | 共享内核 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| esbuild 0.28.2 | 0 | 208 | 2,548 | 14,277 | 3,551 |
+| Vite 8.4.6 | 0 | 385 | 3,523 | 15,584 | 4,839 |
+| Rollup 5.2.1 | 1 | 214 | 2,576 | 14,327 | 3,601 |
+| webpack 5.114.4 | 0 | 207 | 2,518 | 14,241 | 3,511 |
+| Bun 1.5.0 | 0 | 208 | 2,550 | 14,279 | 3,559 |
+
+Rollup 的空入口只留下一个换行符。每组产物都在 Chromium、Firefox 和 WebKit 中执行。外部内核和内嵌内核分别查询 IPv4 和 IPv6 样本，字段入口再从结果中提取城市。开启跨源隔离的页面还会编译 `shared.wasm`，用复制的共享句柄查询这两份样本。
+
+[打包器测量记录](/benchmarks/bundlers.json)包含各入口的 gzip 体积。[npm 包体积记录](/benchmarks/packages.json)另列 tarball、解包文件、内置数据库、类型声明和运行时代码。

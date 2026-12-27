@@ -1,0 +1,464 @@
+{
+  "node": "v26.15.1",
+  "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+  "platform": "linux",
+  "arch": "x64",
+  "affinity": "8",
+  "wasm": "3b40866f0708785bd7aa451c17c5dacd0ffa80346c021d0692f60ff9ac1925e4",
+  "javascript": {
+    "core.mjs": "9ae1cfbaf49de1030a41e133674d6505fdebc007a42731eb1156c2338c41c29c",
+    "index.mjs": "3e2b5c1bf5b19b87bf21e68b296559fa999dacbbc3d782e24f62e15e89210ba9",
+    "module-d9f9b5e2.js": "27ee830485eb63607dfbee5314201c75a5fe4cb90edab8935c218626dde9ed49",
+    "node.mjs": "d85a355c45c25939fed110200049a37341a463defd24be9696e1c82b0ae6ffe3",
+    "region.mjs": "7ac8518dfcd652d147a8ce4c60f4dba802d4e44f159fd1f3af7268922e009053",
+    "runtime-d312d81d.mjs": "cefe3dcf31db2cfdf272b172edd1829fe3793742c70880241d2bf48f548809da",
+    "shared.mjs": "0926dfefb357a6375667428ee9a12f39518c70a06376628e47dd0d414f0e2ebc"
+  },
+  "runs": 9,
+  "results": [
+    {
+      "family": 4,
+      "name": "openFile",
+      "openUs": 14129.456,
+      "firstUs": 392.101,
+      "beforeKiB": 60200,
+      "readyKiB": 76780,
+      "loadKiB": 16464,
+      "samples": [
+        {
+          "openUs": 19768.556,
+          "firstUs": 370.691,
+          "beforeKiB": 60248,
+          "readyKiB": 76712,
+          "loadKiB": 16464
+        },
+        {
+          "openUs": 12166.899,
+          "firstUs": 366.758,
+          "beforeKiB": 60592,
+          "readyKiB": 73072,
+          "loadKiB": 12480
+        },
+        {
+          "openUs": 14129.456,
+          "firstUs": 392.101,
+          "beforeKiB": 60076,
+          "readyKiB": 76780,
+          "loadKiB": 16704
+        },
+        {
+          "openUs": 14646.679,
+          "firstUs": 416.468,
+          "beforeKiB": 60056,
+          "readyKiB": 77012,
+          "loadKiB": 16956
+        },
+        {
+          "openUs": 13226.214,
+          "firstUs": 339.785,
+          "beforeKiB": 60076,
+          "readyKiB": 76540,
+          "loadKiB": 16464
+        },
+        {
+          "openUs": 13255.543,
+          "firstUs": 367.866,
+          "beforeKiB": 60568,
+          "readyKiB": 77004,
+          "loadKiB": 16436
+        },
+        {
+          "openUs": 11948.416,
+          "firstUs": 1503.507,
+          "beforeKiB": 60004,
+          "readyKiB": 72784,
+          "loadKiB": 12780
+        },
+        {
+          "openUs": 22505.101,
+          "firstUs": 611.983,
+          "beforeKiB": 60572,
+          "readyKiB": 77228,
+          "loadKiB": 16656
+        },
+        {
+          "openUs": 16313.275,
+          "firstUs": 394.784,
+          "beforeKiB": 60200,
+          "readyKiB": 77032,
+          "loadKiB": 16832
+        }
+      ]
+    },
+    {
+      "family": 4,
+      "name": "openFileSync",
+      "openUs": 13195.301,
+      "firstUs": 356.842,
+      "beforeKiB": 60380,
+      "readyKiB": 76888,
+      "loadKiB": 16704,
+      "samples": [
+        {
+          "openUs": 12149.609,
+          "firstUs": 376.03,
+          "beforeKiB": 59708,
+          "readyKiB": 76664,
+          "loadKiB": 16956
+        },
+        {
+          "openUs": 12696.129,
+          "firstUs": 366.612,
+          "beforeKiB": 60176,
+          "readyKiB": 76576,
+          "loadKiB": 16400
+        },
+        {
+          "openUs": 11631.158,
+          "firstUs": 416.164,
+          "beforeKiB": 60520,
+          "readyKiB": 76952,
+          "loadKiB": 16432
+        },
+        {
+          "openUs": 13400.46,
+          "firstUs": 356.303,
+          "beforeKiB": 59700,
+          "readyKiB": 76464,
+          "loadKiB": 16764
+        },
+        {
+          "openUs": 11349.543,
+          "firstUs": 350.64,
+          "beforeKiB": 59696,
+          "readyKiB": 76460,
+          "loadKiB": 16764
+        },
+        {
+          "openUs": 14268.524,
+          "firstUs": 349.845,
+          "beforeKiB": 60592,
+          "readyKiB": 76996,
+          "loadKiB": 16404
+        },
+        {
+          "openUs": 13851.191,
+          "firstUs": 423.153,
+          "beforeKiB": 60436,
+          "readyKiB": 76888,
+          "loadKiB": 16452
+        },
+        {
+          "openUs": 13709.409,
+          "firstUs": 356.842,
+          "beforeKiB": 60380,
+          "readyKiB": 77276,
+          "loadKiB": 16896
+        },
+        {
+          "openUs": 13195.301,
+          "firstUs": 303.586,
+          "beforeKiB": 60640,
+          "readyKiB": 77344,
+          "loadKiB": 16704
+        }
+      ]
+    },
+    {
+      "family": 4,
+      "name": "readAndCopy",
+      "openUs": 26190.07,
+      "firstUs": 403.117,
+      "beforeKiB": 60188,
+      "readyKiB": 90404,
+      "loadKiB": 30152,
+      "samples": [
+        {
+          "openUs": 22776.702,
+          "firstUs": 361.984,
+          "beforeKiB": 60068,
+          "readyKiB": 90404,
+          "loadKiB": 30336
+        },
+        {
+          "openUs": 22655.917,
+          "firstUs": 403.117,
+          "beforeKiB": 60076,
+          "readyKiB": 89980,
+          "loadKiB": 29904
+        },
+        {
+          "openUs": 25361.022,
+          "firstUs": 551.247,
+          "beforeKiB": 59800,
+          "readyKiB": 89832,
+          "loadKiB": 30032
+        },
+        {
+          "openUs": 27674.05,
+          "firstUs": 468.385,
+          "beforeKiB": 60568,
+          "readyKiB": 90856,
+          "loadKiB": 30288
+        },
+        {
+          "openUs": 26190.07,
+          "firstUs": 346.769,
+          "beforeKiB": 60508,
+          "readyKiB": 90660,
+          "loadKiB": 30152
+        },
+        {
+          "openUs": 23425.145,
+          "firstUs": 374.179,
+          "beforeKiB": 60080,
+          "readyKiB": 90176,
+          "loadKiB": 30096
+        },
+        {
+          "openUs": 31777.135,
+          "firstUs": 403.724,
+          "beforeKiB": 60188,
+          "readyKiB": 90412,
+          "loadKiB": 30224
+        },
+        {
+          "openUs": 32059.029,
+          "firstUs": 462.637,
+          "beforeKiB": 60772,
+          "readyKiB": 91060,
+          "loadKiB": 30288
+        },
+        {
+          "openUs": 29859.018,
+          "firstUs": 380.769,
+          "beforeKiB": 60532,
+          "readyKiB": 90376,
+          "loadKiB": 29844
+        }
+      ]
+    },
+    {
+      "family": 6,
+      "name": "openFile",
+      "openUs": 41314.446,
+      "firstUs": 440.974,
+      "beforeKiB": 59772,
+      "readyKiB": 102220,
+      "loadKiB": 42492,
+      "samples": [
+        {
+          "openUs": 44541.363,
+          "firstUs": 480.818,
+          "beforeKiB": 59704,
+          "readyKiB": 102196,
+          "loadKiB": 42492
+        },
+        {
+          "openUs": 65596.007,
+          "firstUs": 608.564,
+          "beforeKiB": 59784,
+          "readyKiB": 102084,
+          "loadKiB": 42300
+        },
+        {
+          "openUs": 41314.446,
+          "firstUs": 409.513,
+          "beforeKiB": 60588,
+          "readyKiB": 102752,
+          "loadKiB": 42164
+        },
+        {
+          "openUs": 35193.43,
+          "firstUs": 440.974,
+          "beforeKiB": 59772,
+          "readyKiB": 102456,
+          "loadKiB": 42684
+        },
+        {
+          "openUs": 37267.883,
+          "firstUs": 454.385,
+          "beforeKiB": 60580,
+          "readyKiB": 102744,
+          "loadKiB": 42164
+        },
+        {
+          "openUs": 39130.537,
+          "firstUs": 398.121,
+          "beforeKiB": 60244,
+          "readyKiB": 102220,
+          "loadKiB": 41976
+        },
+        {
+          "openUs": 45766.666,
+          "firstUs": 619.267,
+          "beforeKiB": 59616,
+          "readyKiB": 102348,
+          "loadKiB": 42732
+        },
+        {
+          "openUs": 34465.788,
+          "firstUs": 359.045,
+          "beforeKiB": 59652,
+          "readyKiB": 102144,
+          "loadKiB": 42492
+        },
+        {
+          "openUs": 51029.339,
+          "firstUs": 417.324,
+          "beforeKiB": 59660,
+          "readyKiB": 102152,
+          "loadKiB": 42492
+        }
+      ]
+    },
+    {
+      "family": 6,
+      "name": "openFileSync",
+      "openUs": 32730.819,
+      "firstUs": 408.157,
+      "beforeKiB": 60420,
+      "readyKiB": 102576,
+      "loadKiB": 42192,
+      "samples": [
+        {
+          "openUs": 32730.819,
+          "firstUs": 400.218,
+          "beforeKiB": 60420,
+          "readyKiB": 102804,
+          "loadKiB": 42384
+        },
+        {
+          "openUs": 31701.907,
+          "firstUs": 424.393,
+          "beforeKiB": 60596,
+          "readyKiB": 102536,
+          "loadKiB": 41940
+        },
+        {
+          "openUs": 32436.727,
+          "firstUs": 374.932,
+          "beforeKiB": 60772,
+          "readyKiB": 102964,
+          "loadKiB": 42192
+        },
+        {
+          "openUs": 31643,
+          "firstUs": 408.157,
+          "beforeKiB": 59860,
+          "readyKiB": 101968,
+          "loadKiB": 42108
+        },
+        {
+          "openUs": 31937.351,
+          "firstUs": 390.148,
+          "beforeKiB": 60572,
+          "readyKiB": 102764,
+          "loadKiB": 42192
+        },
+        {
+          "openUs": 44915.94,
+          "firstUs": 477.45,
+          "beforeKiB": 59852,
+          "readyKiB": 102152,
+          "loadKiB": 42300
+        },
+        {
+          "openUs": 33739.527,
+          "firstUs": 470.003,
+          "beforeKiB": 59564,
+          "readyKiB": 102104,
+          "loadKiB": 42540
+        },
+        {
+          "openUs": 37584.59,
+          "firstUs": 405.216,
+          "beforeKiB": 60144,
+          "readyKiB": 102576,
+          "loadKiB": 42432
+        },
+        {
+          "openUs": 37123.41,
+          "firstUs": 763.841,
+          "beforeKiB": 60772,
+          "readyKiB": 102964,
+          "loadKiB": 42192
+        }
+      ]
+    },
+    {
+      "family": 6,
+      "name": "readAndCopy",
+      "openUs": 73204.675,
+      "firstUs": 480.743,
+      "beforeKiB": 60140,
+      "readyKiB": 141484,
+      "loadKiB": 81168,
+      "samples": [
+        {
+          "openUs": 67821.175,
+          "firstUs": 488.29,
+          "beforeKiB": 59964,
+          "readyKiB": 141260,
+          "loadKiB": 81296
+        },
+        {
+          "openUs": 77444.58,
+          "firstUs": 425.941,
+          "beforeKiB": 60076,
+          "readyKiB": 141244,
+          "loadKiB": 81168
+        },
+        {
+          "openUs": 76123.084,
+          "firstUs": 498.926,
+          "beforeKiB": 60132,
+          "readyKiB": 141540,
+          "loadKiB": 81408
+        },
+        {
+          "openUs": 109081.026,
+          "firstUs": 561.707,
+          "beforeKiB": 60048,
+          "readyKiB": 141536,
+          "loadKiB": 81488
+        },
+        {
+          "openUs": 66620.073,
+          "firstUs": 372.56,
+          "beforeKiB": 60356,
+          "readyKiB": 141524,
+          "loadKiB": 81168
+        },
+        {
+          "openUs": 73204.675,
+          "firstUs": 400.961,
+          "beforeKiB": 60188,
+          "readyKiB": 141484,
+          "loadKiB": 81296
+        },
+        {
+          "openUs": 68674.58,
+          "firstUs": 558.535,
+          "beforeKiB": 60140,
+          "readyKiB": 141116,
+          "loadKiB": 80976
+        },
+        {
+          "openUs": 72060.72,
+          "firstUs": 480.743,
+          "beforeKiB": 60516,
+          "readyKiB": 141492,
+          "loadKiB": 80976
+        },
+        {
+          "openUs": 76121.058,
+          "firstUs": 371.995,
+          "beforeKiB": 60240,
+          "readyKiB": 141216,
+          "loadKiB": 80976
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+---
+title: Node.js、Bun 与 Deno
+description: 在服务启动时读取本地 XDB，复用查询实例，并在数据更新时切换到新实例。
+---
+
+## Node.js
+
+将 [IPv4 和 IPv6 样本](/zh/data/)放在脚本旁。构建和安装命令见[快速开始](/zh/)。
+
+```js
+import { openFile } from 'ip2region.wasm/node'
+import { dualStack } from 'ip2region.wasm'
+
+const [v4, v6] = await Promise.all([
+  openFile(new URL('./ip2region_v4.xdb', import.meta.url)),
+  openFile(new URL('./ip2region_v6.xdb', import.meta.url)),
+])
+const db = dualStack(v4, v6)
+
+console.log(db.searchMany(['1.0.8.42', '2001:200:101::', '1.0.4.8']))
+// ['中国|广东省|广州市|中国电信|CN', 'Japan|Tokyo|Tokyo|WIDE Project|JP', null]
+```
+
+`openFile` 支持文件路径和 `file:` URL。相对路径以进程的工作目录为准。`new URL(..., import.meta.url)` 以脚本所在目录为准。
+
+`openFile` 将文件分成最多四段，按各自的文件位置并行读入 Wasm 线性内存。所有字节读完后校验索引，返回前关闭文件。每次请求只需调用同步的 `db.search(ip)`。更新数据库时请替换整个文件，避免读取期间改写文件内容。
+
+## CommonJS
+
+所有 JavaScript 入口都支持 `require`。命令行脚本可用 `openFileSync` 在启动时读取数据库。它会阻塞当前线程，服务收到请求时应复用已经打开的实例。
+
+```js
+const { openFileSync } = require('ip2region.wasm/node')
+const { parseRegion } = require('ip2region.wasm/region')
+
+const db = openFileSync('./ip2region_v4.xdb')
+const raw = db.search('1.0.8.42')
+console.log(raw === null ? null : parseRegion(raw).city)
+```
+
+## 在 Bun 和 Deno 中读文件
+
+两个运行时都可使用 Node.js 入口。应用已经在用原生文件 API 时，将读到的字节交给 `createSearcher`。
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const bytes = await Bun.file('./ip2region_v4.xdb').arrayBuffer()
+console.log(createSearcher(bytes).search('1.0.8.42'))
+```
+
+Deno 示例从项目中的 `node_modules` 解析已安装的开发包。运行时给它数据库文件的读取权限。
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const bytes = await Deno.readFile('./ip2region_v6.xdb')
+console.log(createSearcher(bytes).search('2001:200:101::'))
+```
+
+```sh
+deno run --node-modules-dir=manual --allow-read=./ip2region_v6.xdb lookup.ts
+```
+
+## 更新常驻服务
+
+先在独立路径打开新版文件，验证地址族和已知查询，再把服务持有的引用切换到新实例。加载失败时让更新任务报错，当前实例继续服务。切换期间要给两份数据库留足内存。
+
+## 用工作线程并行查询
+
+将下例保存为 `pool.mjs`，与 IPv4 样本放在同一目录。主线程读取一次 XDB，完成索引校验后把同一个句柄传给两个工作线程。`Promise.all` 按输入顺序合并两批结果，保留未命中的 `null`。
+
+```js
+import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { fromShared, openSharedFile } from 'ip2region.wasm/node'
+
+if (isMainThread) {
+  const wasm = new URL(import.meta.resolve('ip2region.wasm/shared.wasm'))
+  const module = await WebAssembly.compile(await readFile(wasm))
+  const handle = await openSharedFile(module, new URL('./ip2region_v4.xdb', import.meta.url))
+  const pool = []
+  try {
+    const batches = [['1.0.8.42', '1.0.4.8'], ['1.0.8.42']]
+    const jobs = batches.map(async (batch) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: handle })
+      pool.push(worker)
+      const reply = once(worker, 'message')
+      worker.postMessage(batch)
+      const [regions] = await reply
+      return regions
+    })
+    console.log((await Promise.all(jobs)).flat())
+  } finally {
+    await Promise.all(pool.map((worker) => worker.terminate()))
+  }
+} else {
+  const db = fromShared(workerData)
+  parentPort.on('message', (addresses) => parentPort.postMessage(db.searchMany(addresses)))
+}
+```
+
+在 Node.js 中，从 `ip2region.wasm/node` 导入 `openSharedFile` 和 `fromShared`，工作线程可以直接在共享内存上解码地区记录。通过 `workerData` 或 `postMessage` 把句柄发给受信任的线程。结构化克隆后，各线程都可以写入同一块内存。请把句柄和其中的数据当作只读内容。
+
+每次调用 `fromShared` 都会预留 64 KiB 共享内存，供该实例的栈和临时数据使用。每个实例还有独立的字符串缓存。常驻线程只需调用一次。所有句柄和查询实例都释放后，这些内存页才能回收。重建线程池或更新数据库时，请创建新句柄。
+
+示例中每个线程一次处理一批，收到回复后再发送下一批。若地址来自分片文件或分区队列，可以让每个线程直接读取自己的输入。统计命中数时，只需回传各线程的计数。需要完整地区列表时，计时应覆盖地址分发、结果回传和按原顺序合并数组。可用[消息传递测试](/zh/performance/#消息传递)选择线程数。
+
+如需独立副本，可在每个线程里调用一次 `openFileSync`，也可以分发编译后的 `kernel.wasm`，让各线程用自己的数据库字节调用 [fromModule](/zh/api/)。[并行查询实测](/zh/performance/#parallel-lookup-results)列出了 1、2、4、8、12、24 个线程的吞吐量、启动耗时和内存峰值。浏览器示例见 [Web Worker](/zh/worker/)。

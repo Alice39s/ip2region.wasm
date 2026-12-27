@@ -1,0 +1,103 @@
+---
+title: Web Worker
+description: 把数据库的加载和批量查询放在同一个 Worker 里，主线程只发送地址和接收结果。
+---
+
+## 在 Worker 中加载
+
+在打包项目里新建 `lookup.worker.js`。文件与下面的主线程脚本放在同一目录。静态资源目录中需要一份 [IPv4 样本](/zh/data/)。
+
+```js
+import { fromResponse } from 'ip2region.wasm'
+
+let database
+self.onmessage = async ({ data: { id, addresses } }) => {
+  try {
+    database ??= fetch('/data/ip2region_v4.xdb').then(fromResponse)
+    const db = await database
+    self.postMessage({ id, rows: db.searchMany(addresses) })
+  } catch (error) {
+    self.postMessage({ id, error: error.message })
+  }
+}
+```
+
+多个请求共享同一个加载任务。若首次加载失败，销毁 Worker，处理数据源错误后重新创建。将错误关联到消息编号，避免把上一批的回复显示在新查询下。
+
+## 从页面发送地址
+
+```js
+const worker = new Worker(new URL('./lookup.worker.js', import.meta.url), {
+  type: 'module',
+})
+
+worker.onmessage = ({ data }) => {
+  if ('error' in data) console.error(data.id, data.error)
+  else console.log(data.id, data.rows)
+}
+
+worker.postMessage({ id: 1, addresses: ['1.0.8.42', '1.0.4.8'] })
+```
+
+第一项是广州市的记录，第二项是 `null`。页面退出查询流程时调用 `worker.terminate()`。在单页应用里，切换路由时也要处理这一点。
+
+## 传递数据
+
+- 浏览器选取的 `File` 可直接发给 Worker，在 Worker 内调用 `await fromStream(file.stream(), file.size)`。
+- 已经在主线程读取的 `ArrayBuffer` 可以用 `worker.postMessage(bytes, [bytes])` 转移。发送方随后无法再读取该缓冲区。
+- 多个 Worker 可以接收同一份编译过的 `WebAssembly.Module`，再各自调用 [fromModule](/zh/api/)。每个实例都会分配自己的数据库内存。
+
+`searchMany` 返回与输入等长的数组。批量很大时，分段发送，并将下一批的发送时间安排在上一批返回之后，以限制同时等待的消息数。
+
+## 让多个 Worker 共享一份 XDB
+
+单个 Worker 可以直接使用上面的默认入口。多个受信任的 Worker 共享内存时，需要安全上下文。为页面和 Worker 脚本设置响应头 `Cross-Origin-Opener-Policy: same-origin` 和 `Cross-Origin-Embedder-Policy: require-corp`，创建线程池前检查 `crossOriginIsolated`。跨源资源还需要相应的 CORS 或资源策略。
+
+把安装包中的 `dist/shared.wasm` 放到 `/vendor/ip2region/shared.wasm`，媒体类型设为 `application/wasm`。主线程把数据库复制到共享内存一次，再用结构化克隆将句柄发给各个 Worker。句柄不放入转移列表。两个 Worker 都有写入权限，请把这块内存当作只读数据。
+
+```js
+import { createSharedDatabase } from 'ip2region.wasm/shared'
+
+if (!crossOriginIsolated) throw new Error('Shared XDB requires cross-origin isolation')
+const [module, response] = await Promise.all([
+  WebAssembly.compileStreaming(fetch('/vendor/ip2region/shared.wasm')),
+  fetch('/data/ip2region_v4.xdb'),
+])
+if (!response.ok) throw new Error(`XDB request failed (${response.status})`)
+const handle = createSharedDatabase(module, await response.arrayBuffer())
+
+const workers = []
+try {
+  const jobs = ['1.0.8.42', '1.0.4.8'].map(
+    (ip) =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker(new URL('./shared.worker.js', import.meta.url), {
+          type: 'module',
+        })
+        workers.push(worker)
+        worker.onmessage = (event) => resolve(event.data)
+        worker.onerror = (event) => reject(new Error(event.message))
+        worker.onmessageerror = () => reject(new Error('Could not read the reply'))
+        worker.postMessage({ handle })
+        worker.postMessage({ ip })
+      }),
+  )
+  console.log(await Promise.all(jobs))
+} finally {
+  for (const worker of workers) worker.terminate()
+}
+```
+
+在 `shared.worker.js` 中，收到第一条消息时创建实例，后续查询复用该实例。
+
+```js
+import { fromShared } from 'ip2region.wasm/shared'
+
+let db
+self.onmessage = ({ data }) => {
+  if ('handle' in data) db = fromShared(data.handle)
+  else self.postMessage(db.search(data.ip))
+}
+```
+
+示例依次输出广州市的记录和 `null`，随后关闭两个 Worker。需要持续查询时，保留 Worker，初始化后只发送地址。每次调用 `fromShared` 都会预留 64 KiB，直到全部句柄和查询实例都释放后才能回收。每个 Worker 独立缓存已解码的字符串。

@@ -1,0 +1,9 @@
+packages:
+  - bench
+  - website
+
+allowBuilds:
+  esbuild: false
+  ip2region-ts: false
+  ts-ip2region2: false
+  workerd: false

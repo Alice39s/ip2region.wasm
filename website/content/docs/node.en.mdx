@@ -1,0 +1,110 @@
+---
+title: Node.js, Bun and Deno
+description: Read a local XDB at startup, reuse the searcher and replace it when a new edition arrives.
+---
+
+## Node.js
+
+Put the [two sample databases](/en/data/) next to your script. Follow the [quick start](/en/) to build and install the package.
+
+```js
+import { openFile } from 'ip2region.wasm/node'
+import { dualStack } from 'ip2region.wasm'
+
+const [v4, v6] = await Promise.all([
+  openFile(new URL('./ip2region_v4.xdb', import.meta.url)),
+  openFile(new URL('./ip2region_v6.xdb', import.meta.url)),
+])
+const db = dualStack(v4, v6)
+
+console.log(db.searchMany(['1.0.8.42', '2001:200:101::', '1.0.4.8']))
+// ['中国|广东省|广州市|中国电信|CN', 'Japan|Tokyo|Tokyo|WIDE Project|JP', null]
+```
+
+`openFile` accepts a path or a `file:` URL. A relative path resolves against the working directory. A URL based on `import.meta.url` resolves against the module.
+
+`openFile` reads up to four ranges concurrently at explicit file positions directly into Wasm memory. It validates the index after the last read and closes the descriptor before resolving. Replace the file as a unit when updating it so readers see a single edition. Each request only needs a synchronous `db.search(ip)` call.
+
+## CommonJS
+
+All JavaScript entries support `require`. A command-line script can call `openFileSync` at startup. It blocks the current thread. In a server, reuse an existing instance when handling requests.
+
+```js
+const { openFileSync } = require('ip2region.wasm/node')
+const { parseRegion } = require('ip2region.wasm/region')
+
+const db = openFileSync('./ip2region_v4.xdb')
+const raw = db.search('1.0.8.42')
+console.log(raw === null ? null : parseRegion(raw).city)
+```
+
+## Bun and Deno
+
+Both runtimes can use the Node.js entry. If the application already uses its runtime's file API, pass the resulting bytes to `createSearcher`.
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const bytes = await Bun.file('./ip2region_v4.xdb').arrayBuffer()
+console.log(createSearcher(bytes).search('1.0.8.42'))
+```
+
+The Deno example resolves the installed development package in `node_modules`. Grant read access to the database.
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const bytes = await Deno.readFile('./ip2region_v6.xdb')
+console.log(createSearcher(bytes).search('2001:200:101::'))
+```
+
+```sh
+deno run --node-modules-dir=manual --allow-read=./ip2region_v6.xdb lookup.ts
+```
+
+## Updating a running service
+
+Open the new edition from a separate path, check the address family and verify known records. Replace the active reference only after those checks pass. Surface any error to the update task while requests continue to use the previous instance. Allow memory for both editions during the swap.
+
+## Run lookups in parallel
+
+Save this example as `pool.mjs` next to the IPv4 fixture. The main thread reads and indexes the XDB once, then sends both workers the same handle. `Promise.all` keeps the batches in input order, including `null` for a miss.
+
+```js
+import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { fromShared, openSharedFile } from 'ip2region.wasm/node'
+
+if (isMainThread) {
+  const wasm = new URL(import.meta.resolve('ip2region.wasm/shared.wasm'))
+  const module = await WebAssembly.compile(await readFile(wasm))
+  const handle = await openSharedFile(module, new URL('./ip2region_v4.xdb', import.meta.url))
+  const pool = []
+  try {
+    const batches = [['1.0.8.42', '1.0.4.8'], ['1.0.8.42']]
+    const jobs = batches.map(async (batch) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: handle })
+      pool.push(worker)
+      const reply = once(worker, 'message')
+      worker.postMessage(batch)
+      const [regions] = await reply
+      return regions
+    })
+    console.log((await Promise.all(jobs)).flat())
+  } finally {
+    await Promise.all(pool.map((worker) => worker.terminate()))
+  }
+} else {
+  const db = fromShared(workerData)
+  parentPort.on('message', (addresses) => parentPort.postMessage(db.searchMany(addresses)))
+}
+```
+
+Use `openSharedFile` and `fromShared` from the Node.js entry so each worker can decode records directly from shared memory. Pass the handle through `workerData` or `postMessage` to trusted workers only. Structured cloning shares the underlying writable memory. Treat the handle and its contents as read-only.
+
+Each call to `fromShared` reserves 64 KiB of shared memory for a private stack and scratch space. Each reader also has a local string cache. Attach once per long-lived worker. The reserved pages remain allocated until all references to the handle and its readers are gone. Create a fresh handle when replacing the pool or updating the database.
+
+With this message format, wait for a reply before sending another batch to the same worker. For sharded files or partitioned queues, let each worker read its own input. A hit counter can return one number per worker. If the caller needs every region string, include dispatch, replies and merging the arrays in input order. Use the [message benchmark](/en/performance/#worker-messages) to compare pool sizes.
+
+For separate copies, call `openFileSync` once in each worker. You can also send a compiled `kernel.wasm` to each worker and call [fromModule](/en/api/) with local XDB bytes. Compare [throughput, setup and peak memory](/en/performance/#parallel-lookup-results) at 1, 2, 4, 8, 12 and 24 workers. For the browser, see [Web workers](/en/worker/).

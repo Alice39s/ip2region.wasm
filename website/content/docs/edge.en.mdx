@@ -1,0 +1,44 @@
+---
+title: Edge runtimes
+description: Use a host-compiled WebAssembly.Module with separate Wasm and XDB assets.
+---
+
+## Static modules
+
+On a host that requires precompiled Wasm, import `ip2region.wasm/core`. Register `ip2region.wasm/kernel.wasm` from the same package version as a Wasm module. Register a small XDB fixture as a binary data module.
+
+The example uses the asset conventions from `tests/edge.mjs`. The host supplies `kernel` as a `WebAssembly.Module` and `bytes` as an `ArrayBuffer`.
+
+```js
+import { fromModule } from 'ip2region.wasm/core'
+import kernel from './kernel.wasm'
+import bytes from './v4.xdb'
+
+const db = fromModule(kernel, bytes)
+
+export default {
+  fetch(request) {
+    const ip = new URL(request.url).searchParams.get('ip')
+    if (!ip) return new Response('Missing ip', { status: 400 })
+    try {
+      return Response.json({ region: db.search(ip) })
+    } catch (error) {
+      if (error instanceof TypeError) return new Response('Invalid IP', { status: 400 })
+      throw error
+    }
+  },
+}
+```
+
+Use this sample on a loopback address. Query strings can appear in access logs. Check request sources and log handling before processing real addresses.
+
+## Check the build
+
+1. Leave both asset imports for the host module loader.
+2. Check the handler bundle for accidental `node:fs` imports and an extra embedded copy of Wasm.
+3. Compare the script, asset size, peak loading memory and resident memory per instance with the target platform's limits.
+4. Check both families and a miss in a fresh instance.
+
+## Tested scope
+
+The package test runs Miniflare and workerd as local processes. It supplies a Wasm module and two small XDB fixtures to one instance and checks two hits and a `null`. Whether a full database fits depends on the deployment limits.

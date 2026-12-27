@@ -1,0 +1,3504 @@
+{
+  "cpu": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+  "node": "v24.21.0",
+  "wasm": "3b40866f0708785bd7aa451c17c5dacd0ffa80346c021d0692f60ff9ac1925e4",
+  "sharedWasm": "0544f4b4ae8856e01e299110c6049d099069f2f42c9bc02c320c1869946c1a35",
+  "javascript": {
+    "core.mjs": "9ae1cfbaf49de1030a41e133674d6505fdebc007a42731eb1156c2338c41c29c",
+    "index.mjs": "3e2b5c1bf5b19b87bf21e68b296559fa999dacbbc3d782e24f62e15e89210ba9",
+    "module-d9f9b5e2.js": "27ee830485eb63607dfbee5314201c75a5fe4cb90edab8935c218626dde9ed49",
+    "node.mjs": "d85a355c45c25939fed110200049a37341a463defd24be9696e1c82b0ae6ffe3",
+    "region.mjs": "7ac8518dfcd652d147a8ce4c60f4dba802d4e44f159fd1f3af7268922e009053",
+    "runtime-d312d81d.mjs": "cefe3dcf31db2cfdf272b172edd1829fe3793742c70880241d2bf48f548809da",
+    "shared.mjs": "0926dfefb357a6375667428ee9a12f39518c70a06376628e47dd0d414f0e2ebc"
+  },
+  "count": 32768,
+  "cpus": [3, 4, 5, 6, 7, 8, 9, 10, 0, 1, 2, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+  "widths": [1, 2, 4, 8, 12, 24],
+  "trials": 6,
+  "results": [
+    {
+      "family": 6,
+      "workload": "uniform",
+      "xdb": "ff19d609aed160428dc1070af2a9bcd1ddefbb2e74704086f6da701e4ef586f4",
+      "input": "4a276b175e99ddcd7e53dd74f92a77066470bd0b62864d4a50cadae0bc24e154",
+      "checksum": "c6a4283348c82b477e2a115970b7b5588ee7d07ec83857b3614d2c8d2c2e8ced",
+      "records": [
+        {
+          "trial": 1,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2619659.993427666,
+              "cpuUsPerLookup": 0.38207753499348956,
+              "p90BatchMs": 14.657061
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1999834.1761441214,
+              "cpuUsPerLookup": 0.5001564025878906,
+              "p90BatchMs": 21.205707
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1993818.4812272692,
+              "cpuUsPerLookup": 0.5018208821614584,
+              "p90BatchMs": 20.945006
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1612483.7215535096,
+              "cpuUsPerLookup": 0.620477040608724,
+              "p90BatchMs": 25.3035
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5731523.103770418,
+              "cpuUsPerLookup": 0.31696446736653644,
+              "p90BatchMs": 6.767796
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4600058.905732747,
+              "cpuUsPerLookup": 0.40290069580078125,
+              "p90BatchMs": 7.902515
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3979078.0050967466,
+              "cpuUsPerLookup": 0.41473642985026044,
+              "p90BatchMs": 10.241704
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3323871.252025909,
+              "cpuUsPerLookup": 0.5060818990071615,
+              "p90BatchMs": 11.70168
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 9909004.166450787,
+              "cpuUsPerLookup": 0.3211771647135417,
+              "p90BatchMs": 4.508637
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6854233.596912806,
+              "cpuUsPerLookup": 0.42516454060872394,
+              "p90BatchMs": 5.699969
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5756112.5301437965,
+              "cpuUsPerLookup": 0.4807942708333333,
+              "p90BatchMs": 6.334875
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5007650.5878996635,
+              "cpuUsPerLookup": 0.552270253499349,
+              "p90BatchMs": 7.460287
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13523256.044695914,
+              "cpuUsPerLookup": 0.4182599385579427,
+              "p90BatchMs": 2.548934
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9631043.774435682,
+              "cpuUsPerLookup": 0.5083223978678385,
+              "p90BatchMs": 3.94158
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7974411.940202253,
+              "cpuUsPerLookup": 0.5511449178059896,
+              "p90BatchMs": 4.894496
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6581767.000968996,
+              "cpuUsPerLookup": 0.6308924357096354,
+              "p90BatchMs": 6.00922
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 18703342.68930139,
+              "cpuUsPerLookup": 0.4418474833170573,
+              "p90BatchMs": 2.076958
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 12341005.38946057,
+              "cpuUsPerLookup": 0.5021375020345052,
+              "p90BatchMs": 3.108369
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 9978184.394521154,
+              "cpuUsPerLookup": 0.5317357381184896,
+              "p90BatchMs": 3.719591
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 8092845.9456707705,
+              "cpuUsPerLookup": 0.6064974466959635,
+              "p90BatchMs": 4.474923
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 19467772.171971858,
+              "cpuUsPerLookup": 0.6480852762858073,
+              "p90BatchMs": 2.314862
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 11529834.813981075,
+              "cpuUsPerLookup": 0.6106834411621094,
+              "p90BatchMs": 3.278416
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6727861.997865291,
+              "cpuUsPerLookup": 0.8675333658854166,
+              "p90BatchMs": 6.322011
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6297476.336998359,
+              "cpuUsPerLookup": 0.7718861897786459,
+              "p90BatchMs": 6.289988
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5661894.422881508,
+              "cpuUsPerLookup": 0.3160387674967448,
+              "p90BatchMs": 7.747399
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4429674.831219161,
+              "cpuUsPerLookup": 0.4122873942057292,
+              "p90BatchMs": 8.241057
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3806720.13951778,
+              "cpuUsPerLookup": 0.4231452941894531,
+              "p90BatchMs": 10.743854
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3354051.048789004,
+              "cpuUsPerLookup": 0.5089759826660156,
+              "p90BatchMs": 11.22087
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10086553.834392862,
+              "cpuUsPerLookup": 0.32131703694661456,
+              "p90BatchMs": 4.67909
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 7214017.049998772,
+              "cpuUsPerLookup": 0.4215227762858073,
+              "p90BatchMs": 5.725908
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5747624.043592873,
+              "cpuUsPerLookup": 0.4522654215494792,
+              "p90BatchMs": 6.380914
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5285638.773900529,
+              "cpuUsPerLookup": 0.537933349609375,
+              "p90BatchMs": 7.345348
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13557330.486823514,
+              "cpuUsPerLookup": 0.40313975016276044,
+              "p90BatchMs": 2.725498
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9921142.114161585,
+              "cpuUsPerLookup": 0.511987050374349,
+              "p90BatchMs": 3.883359
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8154527.990196051,
+              "cpuUsPerLookup": 0.539557139078776,
+              "p90BatchMs": 4.574372
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6631969.821582394,
+              "cpuUsPerLookup": 0.6284929911295573,
+              "p90BatchMs": 5.824487
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 18795171.46263407,
+              "cpuUsPerLookup": 0.44792429606119794,
+              "p90BatchMs": 1.859245
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 11692925.290436713,
+              "cpuUsPerLookup": 0.51116943359375,
+              "p90BatchMs": 3.144071
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 9780723.947588298,
+              "cpuUsPerLookup": 0.5537033081054688,
+              "p90BatchMs": 3.645255
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7802201.291995532,
+              "cpuUsPerLookup": 0.6359545389811198,
+              "p90BatchMs": 5.183955
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12028798.009932868,
+              "cpuUsPerLookup": 0.795324961344401,
+              "p90BatchMs": 2.647423
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 8595277.152964832,
+              "cpuUsPerLookup": 0.7970085144042969,
+              "p90BatchMs": 4.603609
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6121055.986765607,
+              "cpuUsPerLookup": 0.9044176737467448,
+              "p90BatchMs": 6.836014
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4279393.660494069,
+              "cpuUsPerLookup": 1.0235023498535156,
+              "p90BatchMs": 8.8865
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3027002.100278313,
+              "cpuUsPerLookup": 0.3306427001953125,
+              "p90BatchMs": 11.383783
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2329906.68291665,
+              "cpuUsPerLookup": 0.4294929504394531,
+              "p90BatchMs": 15.821151
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2323024.415254462,
+              "cpuUsPerLookup": 0.43083445231119794,
+              "p90BatchMs": 15.743534
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1900726.7927372637,
+              "cpuUsPerLookup": 0.5262095133463541,
+              "p90BatchMs": 19.144028
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 9485595.863261629,
+              "cpuUsPerLookup": 0.32599767049153644,
+              "p90BatchMs": 4.428627
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6485142.244000954,
+              "cpuUsPerLookup": 0.4420433044433594,
+              "p90BatchMs": 5.699716
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5642618.033219806,
+              "cpuUsPerLookup": 0.45732752482096356,
+              "p90BatchMs": 6.46836
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5014824.2477648845,
+              "cpuUsPerLookup": 0.5545336405436198,
+              "p90BatchMs": 7.324417
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12473311.50645508,
+              "cpuUsPerLookup": 0.41286977132161456,
+              "p90BatchMs": 2.672782
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9532464.606074262,
+              "cpuUsPerLookup": 0.49916330973307294,
+              "p90BatchMs": 3.844709
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8543323.348350242,
+              "cpuUsPerLookup": 0.5161107381184896,
+              "p90BatchMs": 4.291367
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6516357.820390866,
+              "cpuUsPerLookup": 0.6215934753417969,
+              "p90BatchMs": 6.189058
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 17788607.737982843,
+              "cpuUsPerLookup": 0.49379857381184894,
+              "p90BatchMs": 2.061052
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 11020296.236322599,
+              "cpuUsPerLookup": 0.551788330078125,
+              "p90BatchMs": 3.329678
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8580090.45059189,
+              "cpuUsPerLookup": 0.6090914408365885,
+              "p90BatchMs": 4.566315
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7278110.890297465,
+              "cpuUsPerLookup": 0.6629168192545573,
+              "p90BatchMs": 5.494953
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 17538642.654393207,
+              "cpuUsPerLookup": 0.6921132405598959,
+              "p90BatchMs": 2.428339
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9963430.352089424,
+              "cpuUsPerLookup": 0.6949653625488281,
+              "p90BatchMs": 3.847181
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6200111.591160464,
+              "cpuUsPerLookup": 0.8636131286621094,
+              "p90BatchMs": 6.49043
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4972985.029280925,
+              "cpuUsPerLookup": 0.8959337870279948,
+              "p90BatchMs": 7.345643
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3074799.316515251,
+              "cpuUsPerLookup": 0.3254534403483073,
+              "p90BatchMs": 12.080049
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2437906.6812503603,
+              "cpuUsPerLookup": 0.41048304239908856,
+              "p90BatchMs": 15.704334
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2382011.4519445836,
+              "cpuUsPerLookup": 0.42011388142903644,
+              "p90BatchMs": 15.223991
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1909775.970513987,
+              "cpuUsPerLookup": 0.5248095194498698,
+              "p90BatchMs": 18.699513
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5264795.271897435,
+              "cpuUsPerLookup": 0.3344980875651042,
+              "p90BatchMs": 8.789871
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4046121.7294104025,
+              "cpuUsPerLookup": 0.4403546651204427,
+              "p90BatchMs": 10.340137
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3370660.204588778,
+              "cpuUsPerLookup": 0.4621022542317708,
+              "p90BatchMs": 12.553926
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2931580.5660131346,
+              "cpuUsPerLookup": 0.5547472635904948,
+              "p90BatchMs": 13.309433
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 14780216.282673892,
+              "cpuUsPerLookup": 0.36138153076171875,
+              "p90BatchMs": 2.480441
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 10600594.830384916,
+              "cpuUsPerLookup": 0.46836090087890625,
+              "p90BatchMs": 3.561238
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8263961.109935539,
+              "cpuUsPerLookup": 0.47861607869466144,
+              "p90BatchMs": 4.308642
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7113176.010947044,
+              "cpuUsPerLookup": 0.5557339986165365,
+              "p90BatchMs": 5.415811
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 18406852.069770273,
+              "cpuUsPerLookup": 0.4861246744791667,
+              "p90BatchMs": 1.838468
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 11453246.75337915,
+              "cpuUsPerLookup": 0.5468190511067709,
+              "p90BatchMs": 3.214984
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 9400561.106031898,
+              "cpuUsPerLookup": 0.588995615641276,
+              "p90BatchMs": 3.972483
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7611608.139888774,
+              "cpuUsPerLookup": 0.6508382161458334,
+              "p90BatchMs": 4.934585
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 24366613.124679666,
+              "cpuUsPerLookup": 0.4982401529947917,
+              "p90BatchMs": 1.740268
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 12691260.642598674,
+              "cpuUsPerLookup": 0.5386784871419271,
+              "p90BatchMs": 2.951278
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 9062629.231418211,
+              "cpuUsPerLookup": 0.6589876810709635,
+              "p90BatchMs": 4.208039
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6533389.124079389,
+              "cpuUsPerLookup": 0.6911710103352865,
+              "p90BatchMs": 5.868412
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3088585.693107198,
+              "cpuUsPerLookup": 0.3239695231119792,
+              "p90BatchMs": 11.901245
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2211835.966164157,
+              "cpuUsPerLookup": 0.4524269104003906,
+              "p90BatchMs": 15.847282
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2393277.925908573,
+              "cpuUsPerLookup": 0.4180196126302083,
+              "p90BatchMs": 14.156117
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1918804.7289389921,
+              "cpuUsPerLookup": 0.52142333984375,
+              "p90BatchMs": 18.730388
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4966806.3284112355,
+              "cpuUsPerLookup": 0.37427012125651044,
+              "p90BatchMs": 10.349931
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3789619.3240863476,
+              "cpuUsPerLookup": 0.4861399332682292,
+              "p90BatchMs": 12.798107
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3583783.1134590637,
+              "cpuUsPerLookup": 0.47487767537434894,
+              "p90BatchMs": 12.817937
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2931083.467964252,
+              "cpuUsPerLookup": 0.5809504191080729,
+              "p90BatchMs": 14.740879
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10240684.845799062,
+              "cpuUsPerLookup": 0.31424713134765625,
+              "p90BatchMs": 4.664883
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 7570096.102810505,
+              "cpuUsPerLookup": 0.400146484375,
+              "p90BatchMs": 5.583328
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5822140.906734156,
+              "cpuUsPerLookup": 0.4321950276692708,
+              "p90BatchMs": 6.308062
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5468241.431086242,
+              "cpuUsPerLookup": 0.5182291666666666,
+              "p90BatchMs": 7.016462
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16959632.907034308,
+              "cpuUsPerLookup": 0.4630241394042969,
+              "p90BatchMs": 2.051217
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9440413.905451955,
+              "cpuUsPerLookup": 0.5729726155598959,
+              "p90BatchMs": 3.809269
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8192324.791543298,
+              "cpuUsPerLookup": 0.606109619140625,
+              "p90BatchMs": 4.614844
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6150535.08768383,
+              "cpuUsPerLookup": 0.6966807047526041,
+              "p90BatchMs": 6.550135
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 17592085.530026916,
+              "cpuUsPerLookup": 0.6987393697102865,
+              "p90BatchMs": 2.382692
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 10748423.084344435,
+              "cpuUsPerLookup": 0.6551526387532552,
+              "p90BatchMs": 3.54154
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7232755.832990802,
+              "cpuUsPerLookup": 0.8156280517578125,
+              "p90BatchMs": 5.627833
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5429926.1502784565,
+              "cpuUsPerLookup": 0.8839594523111979,
+              "p90BatchMs": 7.971113
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2884598.6989382664,
+              "cpuUsPerLookup": 0.3468971252441406,
+              "p90BatchMs": 12.671189
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2181988.93422038,
+              "cpuUsPerLookup": 0.45865631103515625,
+              "p90BatchMs": 16.862776
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2240580.8406793606,
+              "cpuUsPerLookup": 0.44753392537434894,
+              "p90BatchMs": 16.009187
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1795052.3691039458,
+              "cpuUsPerLookup": 0.5574022928873698,
+              "p90BatchMs": 20.32336
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5806179.0824460415,
+              "cpuUsPerLookup": 0.2971242268880208,
+              "p90BatchMs": 8.83277
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4327282.665651727,
+              "cpuUsPerLookup": 0.42388280232747394,
+              "p90BatchMs": 10.128092
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4026966.8194252257,
+              "cpuUsPerLookup": 0.41533533732096356,
+              "p90BatchMs": 10.200764
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3239775.294473148,
+              "cpuUsPerLookup": 0.5249977111816406,
+              "p90BatchMs": 12.501578
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 8690506.941265492,
+              "cpuUsPerLookup": 0.3648974100748698,
+              "p90BatchMs": 4.760303
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6862323.88534902,
+              "cpuUsPerLookup": 0.4319928487141927,
+              "p90BatchMs": 5.679862
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5562197.567371728,
+              "cpuUsPerLookup": 0.501519521077474,
+              "p90BatchMs": 6.96374
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5194432.669268916,
+              "cpuUsPerLookup": 0.5657056172688802,
+              "p90BatchMs": 7.138995
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13321863.851449916,
+              "cpuUsPerLookup": 0.3836250305175781,
+              "p90BatchMs": 2.741379
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9525732.42712872,
+              "cpuUsPerLookup": 0.46724192301432294,
+              "p90BatchMs": 4.266093
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 8021590.828487883,
+              "cpuUsPerLookup": 0.4955190022786458,
+              "p90BatchMs": 5.1887
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6655240.327713921,
+              "cpuUsPerLookup": 0.5894584655761719,
+              "p90BatchMs": 5.812741
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 22944459.628613636,
+              "cpuUsPerLookup": 0.5717442830403646,
+              "p90BatchMs": 1.900262
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 13008864.906102695,
+              "cpuUsPerLookup": 0.5424372355143229,
+              "p90BatchMs": 2.791833
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 9331079.917020366,
+              "cpuUsPerLookup": 0.7236340840657552,
+              "p90BatchMs": 3.66372
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7478096.008550851,
+              "cpuUsPerLookup": 0.6828041076660156,
+              "p90BatchMs": 4.677355
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2948403.7111169165,
+              "cpuUsPerLookup": 0.33936309814453125,
+              "p90BatchMs": 12.46423
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2144883.2597146113,
+              "cpuUsPerLookup": 0.4665997823079427,
+              "p90BatchMs": 18.211125
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2290892.370702281,
+              "cpuUsPerLookup": 0.43684641520182294,
+              "p90BatchMs": 16.449509
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1878613.3857596111,
+              "cpuUsPerLookup": 0.5326830546061198,
+              "p90BatchMs": 20.480023
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5778539.64595467,
+              "cpuUsPerLookup": 0.3018760681152344,
+              "p90BatchMs": 7.66892
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4333258.639457555,
+              "cpuUsPerLookup": 0.4202423095703125,
+              "p90BatchMs": 9.437073
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3651676.9908865113,
+              "cpuUsPerLookup": 0.41269683837890625,
+              "p90BatchMs": 11.779501
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3364270.01100513,
+              "cpuUsPerLookup": 0.5027516682942709,
+              "p90BatchMs": 12.058688
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 9882700.858884104,
+              "cpuUsPerLookup": 0.33177820841471356,
+              "p90BatchMs": 4.648993
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 7155484.731108981,
+              "cpuUsPerLookup": 0.41294097900390625,
+              "p90BatchMs": 5.497713
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5845734.895232697,
+              "cpuUsPerLookup": 0.45163218180338544,
+              "p90BatchMs": 6.309448
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4823268.265692488,
+              "cpuUsPerLookup": 0.549170176188151,
+              "p90BatchMs": 7.535101
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13475334.458790971,
+              "cpuUsPerLookup": 0.4205640157063802,
+              "p90BatchMs": 2.696583
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 9532260.558879247,
+              "cpuUsPerLookup": 0.4880523681640625,
+              "p90BatchMs": 3.969648
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7543027.53314584,
+              "cpuUsPerLookup": 0.5478846232096354,
+              "p90BatchMs": 5.495325
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 6155748.245526588,
+              "cpuUsPerLookup": 0.6448465983072916,
+              "p90BatchMs": 6.325296
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16708587.282265522,
+              "cpuUsPerLookup": 0.485443115234375,
+              "p90BatchMs": 2.416772
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 10799550.145081466,
+              "cpuUsPerLookup": 0.541802724202474,
+              "p90BatchMs": 3.388371
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7849579.196730668,
+              "cpuUsPerLookup": 0.6195017496744791,
+              "p90BatchMs": 4.65553
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 7109551.589518137,
+              "cpuUsPerLookup": 0.6897176106770834,
+              "p90BatchMs": 5.124061
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 6,
+      "workload": "ranges",
+      "xdb": "ff19d609aed160428dc1070af2a9bcd1ddefbb2e74704086f6da701e4ef586f4",
+      "input": "c153c06652ecfe936c2a2f21d94c72deae82c68d0e66d6d91f1b6267d2ffc53e",
+      "checksum": "4b54f816afbca96e533c792d755c6f4b4df9cdbf93d87382f964194f1ca06715",
+      "records": [
+        {
+          "trial": 1,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1337447.5609748382,
+              "cpuUsPerLookup": 0.747961680094401,
+              "p90BatchMs": 27.038399
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 926953.7677706509,
+              "cpuUsPerLookup": 1.0790634155273438,
+              "p90BatchMs": 38.388336
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1106913.5107404308,
+              "cpuUsPerLookup": 0.9036699930826823,
+              "p90BatchMs": 31.797613
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 790498.1668420968,
+              "cpuUsPerLookup": 1.2649497985839844,
+              "p90BatchMs": 43.978596
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2534994.1640129928,
+              "cpuUsPerLookup": 0.7574488321940104,
+              "p90BatchMs": 15.64103
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1309206.1256806916,
+              "cpuUsPerLookup": 1.1088015238444011,
+              "p90BatchMs": 31.436164
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1851720.2000841654,
+              "cpuUsPerLookup": 0.8849754333496094,
+              "p90BatchMs": 26.303907
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1195076.7836666347,
+              "cpuUsPerLookup": 1.2442245483398438,
+              "p90BatchMs": 34.257511
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4896776.338100678,
+              "cpuUsPerLookup": 0.7253799438476562,
+              "p90BatchMs": 8.281574
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2150278.483227169,
+              "cpuUsPerLookup": 1.0869293212890625,
+              "p90BatchMs": 16.836404
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3025554.639812797,
+              "cpuUsPerLookup": 0.8542683919270834,
+              "p90BatchMs": 13.786284
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1862010.316244422,
+              "cpuUsPerLookup": 1.2914072672526042,
+              "p90BatchMs": 19.036033
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 7696581.548359034,
+              "cpuUsPerLookup": 0.8232599894205729,
+              "p90BatchMs": 6.040701
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2466578.8712393213,
+              "cpuUsPerLookup": 1.1891212463378906,
+              "p90BatchMs": 14.919417
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4531302.292379211,
+              "cpuUsPerLookup": 0.994543711344401,
+              "p90BatchMs": 8.471414
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2360735.2127795303,
+              "cpuUsPerLookup": 1.3695424397786458,
+              "p90BatchMs": 16.496821
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10791868.323266318,
+              "cpuUsPerLookup": 0.8847846984863281,
+              "p90BatchMs": 4.331818
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2995239.3856428983,
+              "cpuUsPerLookup": 1.1024487813313801,
+              "p90BatchMs": 11.602256
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5691621.435351873,
+              "cpuUsPerLookup": 0.9941800435384115,
+              "p90BatchMs": 7.043343
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2580162.9826310324,
+              "cpuUsPerLookup": 1.3219528198242188,
+              "p90BatchMs": 13.516814
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 11571027.156275209,
+              "cpuUsPerLookup": 1.1892814636230469,
+              "p90BatchMs": 3.825919
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2637324.8891218356,
+              "cpuUsPerLookup": 1.3741162618001301,
+              "p90BatchMs": 13.697171
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5321577.654462436,
+              "cpuUsPerLookup": 1.3714179992675781,
+              "p90BatchMs": 7.52108
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1965816.103931668,
+              "cpuUsPerLookup": 1.6571604410807292,
+              "p90BatchMs": 19.449014
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2574897.272687715,
+              "cpuUsPerLookup": 0.7037696838378906,
+              "p90BatchMs": 15.895859
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1473029.747649872,
+              "cpuUsPerLookup": 1.0289204915364583,
+              "p90BatchMs": 28.802996
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1979471.9641644775,
+              "cpuUsPerLookup": 0.8177922566731771,
+              "p90BatchMs": 24.696829
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1287838.518014166,
+              "cpuUsPerLookup": 1.1850967407226562,
+              "p90BatchMs": 32.702564
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5082388.3409688845,
+              "cpuUsPerLookup": 0.6860198974609375,
+              "p90BatchMs": 7.618164
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2222876.3637207793,
+              "cpuUsPerLookup": 1.0538050333658855,
+              "p90BatchMs": 15.820638
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3050561.346003095,
+              "cpuUsPerLookup": 0.8647880554199219,
+              "p90BatchMs": 13.52988
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1999046.0688162418,
+              "cpuUsPerLookup": 1.1979255676269531,
+              "p90BatchMs": 17.788317
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 8435025.201401092,
+              "cpuUsPerLookup": 0.7627690633138021,
+              "p90BatchMs": 4.249254
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2858636.6635440676,
+              "cpuUsPerLookup": 1.0325431823730469,
+              "p90BatchMs": 12.333212
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4986845.921855943,
+              "cpuUsPerLookup": 0.8927536010742188,
+              "p90BatchMs": 7.833882
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2447995.1304559754,
+              "cpuUsPerLookup": 1.2715225219726562,
+              "p90BatchMs": 15.010475
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 11396130.295941867,
+              "cpuUsPerLookup": 0.8269882202148438,
+              "p90BatchMs": 3.201119
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3779845.839031289,
+              "cpuUsPerLookup": 1.060228983561198,
+              "p90BatchMs": 9.338135
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5620284.743313015,
+              "cpuUsPerLookup": 0.9741363525390625,
+              "p90BatchMs": 8.0993
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3315109.4741480355,
+              "cpuUsPerLookup": 1.2426846822102864,
+              "p90BatchMs": 11.3009
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 14397232.0653514,
+              "cpuUsPerLookup": 1.1270828247070312,
+              "p90BatchMs": 2.683523
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3018205.578780158,
+              "cpuUsPerLookup": 1.2614784240722656,
+              "p90BatchMs": 13.328496
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5583609.614558962,
+              "cpuUsPerLookup": 1.2700843811035156,
+              "p90BatchMs": 7.424443
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2215915.6665154784,
+              "cpuUsPerLookup": 1.5969429016113281,
+              "p90BatchMs": 21.486315
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1370394.082099865,
+              "cpuUsPerLookup": 0.7300249735514323,
+              "p90BatchMs": 25.491707
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 926248.1636617112,
+              "cpuUsPerLookup": 1.0797437032063801,
+              "p90BatchMs": 39.326108
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1168817.8894733284,
+              "cpuUsPerLookup": 0.8555641174316406,
+              "p90BatchMs": 31.529918
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 814746.1182058485,
+              "cpuUsPerLookup": 1.2275721232096355,
+              "p90BatchMs": 42.992181
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4774643.884131321,
+              "cpuUsPerLookup": 0.7467943827311198,
+              "p90BatchMs": 8.271367
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2195620.2764920555,
+              "cpuUsPerLookup": 1.0750821431477864,
+              "p90BatchMs": 16.134007
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3133921.0277420864,
+              "cpuUsPerLookup": 0.8703231811523438,
+              "p90BatchMs": 12.98063
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1945686.0244033874,
+              "cpuUsPerLookup": 1.2478001912434895,
+              "p90BatchMs": 19.074907
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 7648520.140139229,
+              "cpuUsPerLookup": 0.8011029561360677,
+              "p90BatchMs": 6.307972
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2653718.9169498873,
+              "cpuUsPerLookup": 1.1157073974609375,
+              "p90BatchMs": 13.32216
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4658887.931853385,
+              "cpuUsPerLookup": 0.9256057739257812,
+              "p90BatchMs": 8.308112
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2459201.470422562,
+              "cpuUsPerLookup": 1.3049837748209636,
+              "p90BatchMs": 15.603342
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10771781.092619864,
+              "cpuUsPerLookup": 0.8410263061523438,
+              "p90BatchMs": 3.640657
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2703788.4093589257,
+              "cpuUsPerLookup": 1.1572430928548176,
+              "p90BatchMs": 14.087102
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5712005.197074064,
+              "cpuUsPerLookup": 0.9805895487467448,
+              "p90BatchMs": 6.734918
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2501351.38724952,
+              "cpuUsPerLookup": 1.3670132954915364,
+              "p90BatchMs": 15.602883
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13821545.379925184,
+              "cpuUsPerLookup": 1.1792856852213542,
+              "p90BatchMs": 2.862883
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2988702.945933626,
+              "cpuUsPerLookup": 1.3407732645670574,
+              "p90BatchMs": 12.123311
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5541688.899932981,
+              "cpuUsPerLookup": 1.3514798482259114,
+              "p90BatchMs": 7.159324
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2306382.777202043,
+              "cpuUsPerLookup": 1.5853780110677083,
+              "p90BatchMs": 17.010553
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1368785.6960223885,
+              "cpuUsPerLookup": 0.7308362325032552,
+              "p90BatchMs": 26.579514
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 937086.9665170752,
+              "cpuUsPerLookup": 1.067248026529948,
+              "p90BatchMs": 38.594318
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1113342.955477368,
+              "cpuUsPerLookup": 0.898278554280599,
+              "p90BatchMs": 34.546789
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 796769.5179928297,
+              "cpuUsPerLookup": 1.253374735514323,
+              "p90BatchMs": 44.871559
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2571017.151631797,
+              "cpuUsPerLookup": 0.7078081766764323,
+              "p90BatchMs": 14.830819
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1465750.7655277343,
+              "cpuUsPerLookup": 1.0517807006835938,
+              "p90BatchMs": 28.959481
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1778086.4693258957,
+              "cpuUsPerLookup": 0.8548787434895834,
+              "p90BatchMs": 26.915132
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1237007.6170536538,
+              "cpuUsPerLookup": 1.2226893107096355,
+              "p90BatchMs": 34.026071
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 8595428.965495653,
+              "cpuUsPerLookup": 0.764190673828125,
+              "p90BatchMs": 4.671468
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3363108.533287067,
+              "cpuUsPerLookup": 0.9967028299967448,
+              "p90BatchMs": 10.29152
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5038503.840517596,
+              "cpuUsPerLookup": 0.8838043212890625,
+              "p90BatchMs": 7.074422
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2878608.407887075,
+              "cpuUsPerLookup": 1.2224680582682292,
+              "p90BatchMs": 12.864764
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 11348505.791326499,
+              "cpuUsPerLookup": 0.8397102355957031,
+              "p90BatchMs": 3.312699
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2902708.57088973,
+              "cpuUsPerLookup": 1.1516316731770833,
+              "p90BatchMs": 11.999571
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5753994.563179285,
+              "cpuUsPerLookup": 0.9957936604817709,
+              "p90BatchMs": 6.643557
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2582029.875536056,
+              "cpuUsPerLookup": 1.3493016560872395,
+              "p90BatchMs": 13.910403
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12411969.588629078,
+              "cpuUsPerLookup": 1.2931264241536458,
+              "p90BatchMs": 3.643256
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2599600.135358818,
+              "cpuUsPerLookup": 1.4366137186686199,
+              "p90BatchMs": 15.23033
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5364991.68149728,
+              "cpuUsPerLookup": 1.4738909403483074,
+              "p90BatchMs": 7.033471
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1945384.9655556446,
+              "cpuUsPerLookup": 1.7220064798990886,
+              "p90BatchMs": 16.700663
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1215338.8480510116,
+              "cpuUsPerLookup": 0.8229853312174479,
+              "p90BatchMs": 33.587152
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 832960.3611331912,
+              "cpuUsPerLookup": 1.2006301879882812,
+              "p90BatchMs": 47.883795
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1042049.3986923319,
+              "cpuUsPerLookup": 0.9598897298177084,
+              "p90BatchMs": 37.843536
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 741928.0547582587,
+              "cpuUsPerLookup": 1.3477185567220051,
+              "p90BatchMs": 53.592647
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2500195.9874879695,
+              "cpuUsPerLookup": 0.7620328267415365,
+              "p90BatchMs": 15.663693
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1470267.8452415515,
+              "cpuUsPerLookup": 1.1229667663574219,
+              "p90BatchMs": 24.732006
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1728646.474110231,
+              "cpuUsPerLookup": 0.9227307637532552,
+              "p90BatchMs": 27.444643
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1241791.5925969596,
+              "cpuUsPerLookup": 1.2615140279134114,
+              "p90BatchMs": 35.164113
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4821737.0167321935,
+              "cpuUsPerLookup": 0.7280158996582031,
+              "p90BatchMs": 8.451819
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2117034.738631146,
+              "cpuUsPerLookup": 1.0870730082194011,
+              "p90BatchMs": 16.864194
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3151346.9777151453,
+              "cpuUsPerLookup": 0.8693618774414062,
+              "p90BatchMs": 12.477355
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1932141.4048843205,
+              "cpuUsPerLookup": 1.2473602294921875,
+              "p90BatchMs": 18.885301
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10064893.26726353,
+              "cpuUsPerLookup": 0.941796620686849,
+              "p90BatchMs": 3.971759
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2771334.5871984414,
+              "cpuUsPerLookup": 1.1985867818196614,
+              "p90BatchMs": 12.559833
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5529847.296499177,
+              "cpuUsPerLookup": 1.036816914876302,
+              "p90BatchMs": 7.010386
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2510942.29329824,
+              "cpuUsPerLookup": 1.403856913248698,
+              "p90BatchMs": 14.436384
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12975143.102300106,
+              "cpuUsPerLookup": 1.1967760721842449,
+              "p90BatchMs": 3.247719
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2421672.423606511,
+              "cpuUsPerLookup": 1.4346237182617188,
+              "p90BatchMs": 13.545906
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5228612.058841592,
+              "cpuUsPerLookup": 1.3633473714192708,
+              "p90BatchMs": 7.112272
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2108260.367656908,
+              "cpuUsPerLookup": 1.653521219889323,
+              "p90BatchMs": 18.305234
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1271666.6200294688,
+              "cpuUsPerLookup": 0.7867813110351562,
+              "p90BatchMs": 29.164454
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 892078.6820130958,
+              "cpuUsPerLookup": 1.1210568745930989,
+              "p90BatchMs": 41.414696
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1073242.3255051044,
+              "cpuUsPerLookup": 0.9319025675455729,
+              "p90BatchMs": 34.205944
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 764057.1168253515,
+              "cpuUsPerLookup": 1.308916727701823,
+              "p90BatchMs": 48.527357
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2526076.0160936103,
+              "cpuUsPerLookup": 0.7468694051106771,
+              "p90BatchMs": 15.622303
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1383756.3360691573,
+              "cpuUsPerLookup": 1.142285664876302,
+              "p90BatchMs": 28.598521
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1717245.0939584498,
+              "cpuUsPerLookup": 0.9330558776855469,
+              "p90BatchMs": 25.49785
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1254164.883154584,
+              "cpuUsPerLookup": 1.2754224141438801,
+              "p90BatchMs": 31.981038
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4682676.517321504,
+              "cpuUsPerLookup": 0.7637112935384115,
+              "p90BatchMs": 8.179028
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2100276.567447548,
+              "cpuUsPerLookup": 1.1167666117350261,
+              "p90BatchMs": 16.486806
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3003969.180377518,
+              "cpuUsPerLookup": 0.9332733154296875,
+              "p90BatchMs": 13.290701
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1804134.6661436907,
+              "cpuUsPerLookup": 1.3227551778157551,
+              "p90BatchMs": 19.166547
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 7851336.16686749,
+              "cpuUsPerLookup": 0.8215510050455729,
+              "p90BatchMs": 4.888918
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2752148.2637008023,
+              "cpuUsPerLookup": 1.125287373860677,
+              "p90BatchMs": 12.549839
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4952950.085401533,
+              "cpuUsPerLookup": 0.9684562683105469,
+              "p90BatchMs": 7.604934
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2441495.4762069043,
+              "cpuUsPerLookup": 1.3258082071940105,
+              "p90BatchMs": 15.064981
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10856209.475677187,
+              "cpuUsPerLookup": 1.3067614237467449,
+              "p90BatchMs": 3.734592
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2946420.750802956,
+              "cpuUsPerLookup": 1.3999290466308594,
+              "p90BatchMs": 12.301342
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5510246.065706716,
+              "cpuUsPerLookup": 1.4235127766927083,
+              "p90BatchMs": 7.745372
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2395053.047459325,
+              "cpuUsPerLookup": 1.6833839416503906,
+              "p90BatchMs": 14.912652
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1368854.6811061893,
+              "cpuUsPerLookup": 0.7307357788085938,
+              "p90BatchMs": 27.247115
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 925949.1818604027,
+              "cpuUsPerLookup": 1.0801684061686199,
+              "p90BatchMs": 40.927199
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1123786.239141818,
+              "cpuUsPerLookup": 0.8900782267252604,
+              "p90BatchMs": 32.707788
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 821846.2206976234,
+              "cpuUsPerLookup": 1.2167142232259114,
+              "p90BatchMs": 43.203343
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2820280.683899274,
+              "cpuUsPerLookup": 0.6857515970865885,
+              "p90BatchMs": 13.024826
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1522343.207749607,
+              "cpuUsPerLookup": 1.0235595703125,
+              "p90BatchMs": 24.036366
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2005051.8622122626,
+              "cpuUsPerLookup": 0.8123524983723959,
+              "p90BatchMs": 24.330208
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1266782.49576728,
+              "cpuUsPerLookup": 1.1832478841145833,
+              "p90BatchMs": 32.819451
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5056749.414543036,
+              "cpuUsPerLookup": 0.6704991658528646,
+              "p90BatchMs": 7.667509
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2267205.9137579123,
+              "cpuUsPerLookup": 1.0191688537597656,
+              "p90BatchMs": 15.977913
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3221256.742414252,
+              "cpuUsPerLookup": 0.8446604410807291,
+              "p90BatchMs": 13.626111
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2027463.683077917,
+              "cpuUsPerLookup": 1.2108484903971355,
+              "p90BatchMs": 18.815857
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 8967821.665747285,
+              "cpuUsPerLookup": 0.727514902750651,
+              "p90BatchMs": 4.063187
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2827210.8213461363,
+              "cpuUsPerLookup": 1.0352338155110676,
+              "p90BatchMs": 12.189891
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5041035.461420969,
+              "cpuUsPerLookup": 0.8955637613932291,
+              "p90BatchMs": 7.435109
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2642819.5645751525,
+              "cpuUsPerLookup": 1.2131538391113281,
+              "p90BatchMs": 13.414743
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 11183629.675372947,
+              "cpuUsPerLookup": 0.855889638264974,
+              "p90BatchMs": 3.423655
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3868315.2174199084,
+              "cpuUsPerLookup": 0.9891878763834635,
+              "p90BatchMs": 9.12198
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6109679.068758719,
+              "cpuUsPerLookup": 0.924780527750651,
+              "p90BatchMs": 6.107347
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3258898.3148281868,
+              "cpuUsPerLookup": 1.195116678873698,
+              "p90BatchMs": 10.990573
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 4,
+      "workload": "ranges",
+      "xdb": "6521281ff8f6a9c03559cf8b140fc7d7e884e1d56fb439cc3e32dc533c8aea4e",
+      "input": "c11e142ccdffe768524cd76a2777ae3b400a5507018f826385435553a49672b0",
+      "checksum": "8d35b279ddb39959bb7a24990e88b5e849ad7e8818ef2bee1f74c612b84d79a4",
+      "records": [
+        {
+          "trial": 1,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1928485.538824142,
+              "cpuUsPerLookup": 0.5188547770182291,
+              "p90BatchMs": 19.224848
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1489088.3002387616,
+              "cpuUsPerLookup": 0.6716715494791666,
+              "p90BatchMs": 23.703682
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1660835.2195597542,
+              "cpuUsPerLookup": 0.6023915608723959,
+              "p90BatchMs": 22.315328
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1241425.9145045567,
+              "cpuUsPerLookup": 0.805749257405599,
+              "p90BatchMs": 29.236116
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4036912.6141666635,
+              "cpuUsPerLookup": 0.43799463907877606,
+              "p90BatchMs": 10.561763
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2702393.1875907183,
+              "cpuUsPerLookup": 0.6447092692057291,
+              "p90BatchMs": 13.981096
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3007083.6191648077,
+              "cpuUsPerLookup": 0.563561757405599,
+              "p90BatchMs": 12.426141
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2049572.625333075,
+              "cpuUsPerLookup": 0.808929443359375,
+              "p90BatchMs": 18.142158
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 7371018.286673518,
+              "cpuUsPerLookup": 0.4809773763020833,
+              "p90BatchMs": 5.689844
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4046762.8675750946,
+              "cpuUsPerLookup": 0.657555898030599,
+              "p90BatchMs": 9.736041
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4239712.313799954,
+              "cpuUsPerLookup": 0.6153615315755209,
+              "p90BatchMs": 9.368571
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3060361.814609728,
+              "cpuUsPerLookup": 0.8666496276855469,
+              "p90BatchMs": 13.709433
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13230012.218926461,
+              "cpuUsPerLookup": 0.4692192077636719,
+              "p90BatchMs": 2.93522
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 5932660.017901964,
+              "cpuUsPerLookup": 0.593237559000651,
+              "p90BatchMs": 5.720855
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6978732.6452130955,
+              "cpuUsPerLookup": 0.5789082845052084,
+              "p90BatchMs": 5.367405
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5335543.7036012225,
+              "cpuUsPerLookup": 0.7447280883789062,
+              "p90BatchMs": 6.64365
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16769937.042366635,
+              "cpuUsPerLookup": 0.5115572611490885,
+              "p90BatchMs": 2.531423
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6891339.434613668,
+              "cpuUsPerLookup": 0.6319732666015625,
+              "p90BatchMs": 5.454087
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7375165.123265468,
+              "cpuUsPerLookup": 0.630462646484375,
+              "p90BatchMs": 5.493975
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4612707.033288442,
+              "cpuUsPerLookup": 0.8358535766601562,
+              "p90BatchMs": 8.526499
+            }
+          }
+        },
+        {
+          "trial": 1,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 20395612.092695013,
+              "cpuUsPerLookup": 0.7503751118977865,
+              "p90BatchMs": 2.129618
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6239939.756245689,
+              "cpuUsPerLookup": 0.8266512552897135,
+              "p90BatchMs": 5.916396
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6124830.66766715,
+              "cpuUsPerLookup": 0.8671620686848959,
+              "p90BatchMs": 6.775068
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3502059.640721559,
+              "cpuUsPerLookup": 1.1321309407552083,
+              "p90BatchMs": 10.813124
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3705344.9598218477,
+              "cpuUsPerLookup": 0.5115445454915365,
+              "p90BatchMs": 11.055455
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2474262.9158748877,
+              "cpuUsPerLookup": 0.7030550638834635,
+              "p90BatchMs": 14.508588
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2482968.3557833447,
+              "cpuUsPerLookup": 0.6595255533854166,
+              "p90BatchMs": 20.498524
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1989109.1297517046,
+              "cpuUsPerLookup": 0.8603706359863281,
+              "p90BatchMs": 17.819064
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10237032.860006982,
+              "cpuUsPerLookup": 0.35702260335286456,
+              "p90BatchMs": 4.161383
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 5346782.963982479,
+              "cpuUsPerLookup": 0.5113779703776041,
+              "p90BatchMs": 6.765992
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5127341.545269484,
+              "cpuUsPerLookup": 0.4799448649088542,
+              "p90BatchMs": 7.300708
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4209793.390313045,
+              "cpuUsPerLookup": 0.6480585734049479,
+              "p90BatchMs": 8.800479
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13562020.671962159,
+              "cpuUsPerLookup": 0.4533030192057292,
+              "p90BatchMs": 2.7614
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6422278.847692104,
+              "cpuUsPerLookup": 0.5881703694661459,
+              "p90BatchMs": 5.780159
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7331366.735075678,
+              "cpuUsPerLookup": 0.5532048543294271,
+              "p90BatchMs": 5.51334
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5009793.639746065,
+              "cpuUsPerLookup": 0.7730382283528646,
+              "p90BatchMs": 7.467106
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 10101760.044458266,
+              "cpuUsPerLookup": 0.6034927368164062,
+              "p90BatchMs": 3.77482
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 5568367.724346312,
+              "cpuUsPerLookup": 0.77398681640625,
+              "p90BatchMs": 6.451575
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6610130.71926189,
+              "cpuUsPerLookup": 0.7412681579589844,
+              "p90BatchMs": 5.441717
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4585880.845679925,
+              "cpuUsPerLookup": 0.9377059936523438,
+              "p90BatchMs": 8.017524
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12777233.48212529,
+              "cpuUsPerLookup": 1.023541768391927,
+              "p90BatchMs": 3.174073
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4740872.345902976,
+              "cpuUsPerLookup": 1.0856742858886719,
+              "p90BatchMs": 8.121114
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5509323.79031742,
+              "cpuUsPerLookup": 1.1331494649251301,
+              "p90BatchMs": 7.449784
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3134312.6078118416,
+              "cpuUsPerLookup": 1.3498471577962239,
+              "p90BatchMs": 12.128608
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1862024.7810497477,
+              "cpuUsPerLookup": 0.5372339884440104,
+              "p90BatchMs": 19.826269
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1386063.9873279992,
+              "cpuUsPerLookup": 0.7216415405273438,
+              "p90BatchMs": 24.893615
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1484098.4566109767,
+              "cpuUsPerLookup": 0.6741739908854166,
+              "p90BatchMs": 22.690889
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1135313.1102528842,
+              "cpuUsPerLookup": 0.8810348510742188,
+              "p90BatchMs": 31.738225
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 8328259.5215592645,
+              "cpuUsPerLookup": 0.4440205891927083,
+              "p90BatchMs": 4.688306
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4511299.674693689,
+              "cpuUsPerLookup": 0.5889104207356771,
+              "p90BatchMs": 7.757739
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4537431.595116944,
+              "cpuUsPerLookup": 0.5634816487630209,
+              "p90BatchMs": 8.4811
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3393456.105282473,
+              "cpuUsPerLookup": 0.7823829650878906,
+              "p90BatchMs": 11.389069
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13074162.463066662,
+              "cpuUsPerLookup": 0.4799334208170573,
+              "p90BatchMs": 2.814468
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6291679.63146082,
+              "cpuUsPerLookup": 0.6208012898763021,
+              "p90BatchMs": 5.844766
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6253256.158803153,
+              "cpuUsPerLookup": 0.627496083577474,
+              "p90BatchMs": 6.314104
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4995856.447466905,
+              "cpuUsPerLookup": 0.7982152303059896,
+              "p90BatchMs": 7.544146
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 15333744.556293728,
+              "cpuUsPerLookup": 0.5315628051757812,
+              "p90BatchMs": 2.857905
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6879325.394473982,
+              "cpuUsPerLookup": 0.6436233520507812,
+              "p90BatchMs": 5.596894
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7375331.813123974,
+              "cpuUsPerLookup": 0.6370875040690104,
+              "p90BatchMs": 5.521563
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4993363.0466981465,
+              "cpuUsPerLookup": 0.8245124816894531,
+              "p90BatchMs": 7.29659
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16076188.876658028,
+              "cpuUsPerLookup": 0.8237991333007812,
+              "p90BatchMs": 2.478549
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6189031.148880223,
+              "cpuUsPerLookup": 0.8443005879720052,
+              "p90BatchMs": 5.903187
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5902336.354232405,
+              "cpuUsPerLookup": 0.9388326009114584,
+              "p90BatchMs": 6.249601
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4079439.5152876894,
+              "cpuUsPerLookup": 1.0969225565592449,
+              "p90BatchMs": 9.863158
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1950770.95428973,
+              "cpuUsPerLookup": 0.5128453572591146,
+              "p90BatchMs": 18.037578
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1392062.7137676985,
+              "cpuUsPerLookup": 0.7183939615885416,
+              "p90BatchMs": 30.787041
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1565873.792199485,
+              "cpuUsPerLookup": 0.6388397216796875,
+              "p90BatchMs": 25.129491
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1188994.4859026067,
+              "cpuUsPerLookup": 0.8413785298665365,
+              "p90BatchMs": 31.465567
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3725108.645804883,
+              "cpuUsPerLookup": 0.49385706583658856,
+              "p90BatchMs": 10.54857
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2619597.706788754,
+              "cpuUsPerLookup": 0.6447626749674479,
+              "p90BatchMs": 15.18361
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2785526.488917732,
+              "cpuUsPerLookup": 0.6066716512044271,
+              "p90BatchMs": 13.663331
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2005679.8214866612,
+              "cpuUsPerLookup": 0.8324203491210938,
+              "p90BatchMs": 19.389479
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 12020683.293623691,
+              "cpuUsPerLookup": 0.4743156433105469,
+              "p90BatchMs": 3.422002
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6028528.2511371635,
+              "cpuUsPerLookup": 0.6012001037597656,
+              "p90BatchMs": 6.243041
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7083205.362265453,
+              "cpuUsPerLookup": 0.5770785013834635,
+              "p90BatchMs": 5.506396
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4438433.388646131,
+              "cpuUsPerLookup": 0.7988166809082031,
+              "p90BatchMs": 8.496236
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13432994.67360048,
+              "cpuUsPerLookup": 0.5652961730957031,
+              "p90BatchMs": 2.270919
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6438953.994857955,
+              "cpuUsPerLookup": 0.683600107828776,
+              "p90BatchMs": 5.712163
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6462356.587168507,
+              "cpuUsPerLookup": 0.6860847473144531,
+              "p90BatchMs": 5.608707
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4659704.610212076,
+              "cpuUsPerLookup": 0.9004122416178385,
+              "p90BatchMs": 8.144806
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16128596.61631956,
+              "cpuUsPerLookup": 0.779333750406901,
+              "p90BatchMs": 2.484854
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6519856.37466863,
+              "cpuUsPerLookup": 0.8200391133626302,
+              "p90BatchMs": 6.186988
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6780202.562379485,
+              "cpuUsPerLookup": 0.8478291829427084,
+              "p90BatchMs": 5.620664
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3823632.370334338,
+              "cpuUsPerLookup": 1.1030731201171875,
+              "p90BatchMs": 11.267682
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1842047.6768546489,
+              "cpuUsPerLookup": 0.5429814656575521,
+              "p90BatchMs": 22.88962
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1392825.266652844,
+              "cpuUsPerLookup": 0.718224843343099,
+              "p90BatchMs": 28.200474
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1516706.2639981047,
+              "cpuUsPerLookup": 0.6595293680826823,
+              "p90BatchMs": 25.286523
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1148442.310772965,
+              "cpuUsPerLookup": 0.8710428873697916,
+              "p90BatchMs": 32.954559
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 3191402.704460081,
+              "cpuUsPerLookup": 0.5429178873697916,
+              "p90BatchMs": 12.526314
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2346031.0127966697,
+              "cpuUsPerLookup": 0.7250442504882812,
+              "p90BatchMs": 16.459283
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2391177.8686374207,
+              "cpuUsPerLookup": 0.6984837849934896,
+              "p90BatchMs": 18.387122
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1842814.527831442,
+              "cpuUsPerLookup": 0.914984385172526,
+              "p90BatchMs": 20.620255
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 5646155.732142309,
+              "cpuUsPerLookup": 0.5301869710286459,
+              "p90BatchMs": 7.030485
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3764584.382525721,
+              "cpuUsPerLookup": 0.7001202901204427,
+              "p90BatchMs": 10.024549
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 4274106.1435417095,
+              "cpuUsPerLookup": 0.6548614501953125,
+              "p90BatchMs": 9.110815
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2927612.4960709736,
+              "cpuUsPerLookup": 0.91094970703125,
+              "p90BatchMs": 12.909466
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13772022.343391474,
+              "cpuUsPerLookup": 0.5657437642415365,
+              "p90BatchMs": 2.871579
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6200567.584303867,
+              "cpuUsPerLookup": 0.7171045939127604,
+              "p90BatchMs": 5.508801
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7303372.633426046,
+              "cpuUsPerLookup": 0.6976165771484375,
+              "p90BatchMs": 5.102996
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5193009.212983604,
+              "cpuUsPerLookup": 0.8862927754720052,
+              "p90BatchMs": 7.329434
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 17354504.761669166,
+              "cpuUsPerLookup": 0.7918624877929688,
+              "p90BatchMs": 2.061678
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 4956699.25196153,
+              "cpuUsPerLookup": 0.9031346638997396,
+              "p90BatchMs": 6.638592
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6807279.628829312,
+              "cpuUsPerLookup": 0.878625233968099,
+              "p90BatchMs": 5.57705
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3936213.118648272,
+              "cpuUsPerLookup": 1.0949897766113281,
+              "p90BatchMs": 10.3465
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1863709.520479327,
+              "cpuUsPerLookup": 0.536895751953125,
+              "p90BatchMs": 19.271945
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1406950.471510227,
+              "cpuUsPerLookup": 0.7110379536946615,
+              "p90BatchMs": 25.157366
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1506702.4648488394,
+              "cpuUsPerLookup": 0.6638908386230469,
+              "p90BatchMs": 23.729926
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1179602.3523379704,
+              "cpuUsPerLookup": 0.8479131062825521,
+              "p90BatchMs": 29.98786
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 2752480.66851255,
+              "cpuUsPerLookup": 0.6232414245605469,
+              "p90BatchMs": 13.62367
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 2126254.705880847,
+              "cpuUsPerLookup": 0.8155988057454427,
+              "p90BatchMs": 17.121578
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2248222.311414342,
+              "cpuUsPerLookup": 0.7682406107584635,
+              "p90BatchMs": 16.634914
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1671006.5350249128,
+              "cpuUsPerLookup": 1.0194587707519531,
+              "p90BatchMs": 25.481855
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4831346.960969895,
+              "cpuUsPerLookup": 0.6674995422363281,
+              "p90BatchMs": 8.391266
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3202256.8770534135,
+              "cpuUsPerLookup": 0.8700917561848959,
+              "p90BatchMs": 12.806051
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 3500204.535992373,
+              "cpuUsPerLookup": 0.8281517028808594,
+              "p90BatchMs": 11.79575
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2499441.5418363903,
+              "cpuUsPerLookup": 1.08251953125,
+              "p90BatchMs": 14.911309
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 14498851.74467241,
+              "cpuUsPerLookup": 0.4479560852050781,
+              "p90BatchMs": 2.863057
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6283183.058530494,
+              "cpuUsPerLookup": 0.5761680603027344,
+              "p90BatchMs": 5.965426
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6520928.247542407,
+              "cpuUsPerLookup": 0.5507850646972656,
+              "p90BatchMs": 5.914447
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4632119.154932286,
+              "cpuUsPerLookup": 0.7779248555501302,
+              "p90BatchMs": 7.916712
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 24,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16171600.846844144,
+              "cpuUsPerLookup": 0.8089205423990885,
+              "p90BatchMs": 2.824872
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 6389745.934571762,
+              "cpuUsPerLookup": 0.8493665059407552,
+              "p90BatchMs": 5.944408
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5893559.717953383,
+              "cpuUsPerLookup": 0.9104181925455729,
+              "p90BatchMs": 6.967319
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 3684159.6855212324,
+              "cpuUsPerLookup": 1.127057393391927,
+              "p90BatchMs": 10.427444
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 1,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 1735164.859173118,
+              "cpuUsPerLookup": 0.5765037536621094,
+              "p90BatchMs": 23.199882
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 1358858.9155597354,
+              "cpuUsPerLookup": 0.7360992431640625,
+              "p90BatchMs": 27.442011
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 1423433.2525441132,
+              "cpuUsPerLookup": 0.7028363545735677,
+              "p90BatchMs": 28.127601
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 1117319.5850498471,
+              "cpuUsPerLookup": 0.8951797485351562,
+              "p90BatchMs": 32.573698
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 2,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 4992370.503121469,
+              "cpuUsPerLookup": 0.37984339396158856,
+              "p90BatchMs": 7.524864
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 3129077.179025707,
+              "cpuUsPerLookup": 0.5405909220377604,
+              "p90BatchMs": 11.982247
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 2863631.698639643,
+              "cpuUsPerLookup": 0.5276451110839844,
+              "p90BatchMs": 14.983637
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 2326007.513272351,
+              "cpuUsPerLookup": 0.7286961873372396,
+              "p90BatchMs": 16.263671
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 4,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 9356824.002446571,
+              "cpuUsPerLookup": 0.3649762471516927,
+              "p90BatchMs": 4.329913
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 5137296.568492159,
+              "cpuUsPerLookup": 0.5292345682779948,
+              "p90BatchMs": 7.003985
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 5104339.41478988,
+              "cpuUsPerLookup": 0.4837239583333333,
+              "p90BatchMs": 7.475146
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4224269.639586379,
+              "cpuUsPerLookup": 0.6646715799967448,
+              "p90BatchMs": 8.484281
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 8,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 13846087.944750722,
+              "cpuUsPerLookup": 0.4142506917317708,
+              "p90BatchMs": 3.00744
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 7250345.649667228,
+              "cpuUsPerLookup": 0.527862548828125,
+              "p90BatchMs": 4.957984
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 7892964.9114677515,
+              "cpuUsPerLookup": 0.5281117757161459,
+              "p90BatchMs": 5.070504
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 5461647.795290769,
+              "cpuUsPerLookup": 0.6880416870117188,
+              "p90BatchMs": 6.649215
+            }
+          }
+        },
+        {
+          "trial": 6,
+          "workers": 12,
+          "warmup": 12,
+          "rounds": 24,
+          "summary": {
+            "local": {
+              "completed": 786432,
+              "lookupsPerSecond": 16656125.699665422,
+              "cpuUsPerLookup": 0.5076560974121094,
+              "p90BatchMs": 2.862211
+            },
+            "send": {
+              "completed": 786432,
+              "lookupsPerSecond": 7130445.623384262,
+              "cpuUsPerLookup": 0.6317571004231771,
+              "p90BatchMs": 5.276885
+            },
+            "collect": {
+              "completed": 786432,
+              "lookupsPerSecond": 6524369.249041725,
+              "cpuUsPerLookup": 0.6558329264322916,
+              "p90BatchMs": 8.203602
+            },
+            "roundtrip": {
+              "completed": 786432,
+              "lookupsPerSecond": 4716796.504242695,
+              "cpuUsPerLookup": 0.8509254455566406,
+              "p90BatchMs": 7.29721
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

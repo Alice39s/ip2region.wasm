@@ -1,0 +1,50 @@
+---
+title: 从其他绑定迁移
+description: 核对文件来源、地址族、返回类型、空值和内存开销，再替换应用的查询函数。
+---
+
+## 核对现有行为
+
+先在两边都指定同一个文件。不同版本的数据库即便查同一个 IP，也可能返回不同的地区名。
+
+| 现有调用 | 对应入口 | 迁移时检查 |
+| --- | --- | --- |
+| [ip2region.js](https://github.com/lionsoul2014/ip2region/tree/90ffc814a235c539d554a55fa01593769cbecf1f/binding/javascript) [3.2.2](https://www.npmjs.com/package/ip2region.js/v/3.2.2) [90ffc814](https://github.com/lionsoul2014/ip2region/commit/90ffc814a235c539d554a55fa01593769cbecf1f) 的 `newWithBuffer` | `createSearcher(bytes)` | 地址族由文件确定。同步返回字符串，未命中返回 `null` |
+| [ip2region-ts](https://github.com/icelib/node-ip2region/tree/9b2fc1726bc0bdb0356d6ee994c159165398670f) [2.0.1](https://www.npmjs.com/package/ip2region-ts/v/2.0.1) [9b2fc172](https://github.com/icelib/node-ip2region/commit/9b2fc1726bc0bdb0356d6ee994c159165398670f) 的 `newWithBuffer` | `createSearcher(bytes)` | 直接读取返回值，移除对结果对象 `.region` 的访问 |
+| [ts-ip2region2](https://github.com/Steven-Qiang/ts-ip2region2/tree/d12653cd362c9fb39a97d3be4ab9081347ad335b) [1.22.0](https://www.npmjs.com/package/ts-ip2region2/v/1.22.0) [d12653cd](https://github.com/Steven-Qiang/ts-ip2region2/commit/d12653cd362c9fb39a97d3be4ab9081347ad335b) 的内容缓存模式 | `await openFile(path)` | 启动过程异步。后续调用 `search(ip)` 取得原始字符串 |
+| [ip2region](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) [4.0.1](https://www.npmjs.com/package/ip2region/v/4.0.1) [59117696](https://github.com/yourtion/node-ip2region/commit/59117696a22048400b0e6419bab2e13b35711ca0) 的 `formats/ip2region-xdb` | `createSearcher(bytes)` | 原始字段来自 `search`。需要五列对象时再调用 `parseRegion` |
+| 官方 [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) 或 [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) 全量内存查询 [v3.19.0 +55](https://github.com/lionsoul2014/ip2region/compare/v3.19.0...6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f) [6a53f6ac](https://github.com/lionsoul2014/ip2region/commit/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f) | `openFile` 或 `createSearcher` | 默认每个实例持有一份数据库。二进制地址使用网络字节序 |
+
+多个受信任的 Worker 可以[共用一份 XDB](/zh/node/#用工作线程并行查询)。在主线程调用一次 `openSharedFile`，每个工作线程用 `fromShared` 创建自己的查询实例。
+
+迁移 Go 程序时，请单独检查 `::ffff:192.0.2.1` 这类地址。[上游 Go 解析器](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang/xdb/util.go)会将它转成 4 个字节。这里的 `dualStack` 会查询 IPv6 库。应用需要查询 IPv4 库时，请先将地址规范化为 IPv4。
+
+按文件随机读取或只缓存向量索引的应用，需要先评估全量加载带来的内存变化。检查[数据格式和容量](/zh/data/)。
+
+## 迁移一条查询
+
+以 `ip2region-ts` 为例，现有调用从 Promise 结果中取出 `region`。
+
+```ts
+import { newWithBuffer } from 'ip2region-ts'
+
+const legacy = newWithBuffer(bytes)
+const { region } = await legacy.search('1.0.8.42')
+```
+
+从已经准备好的 `bytes` 创建 Wasm 查询实例。
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const db = createSearcher(bytes)
+const region = db.search('1.0.8.42')
+if (region === null) console.log('未命中')
+```
+
+## 验收清单
+
+- 保留起点、终点、段间缺口、保留地址、压缩 IPv6 和错误输入作为回归样本。
+- 保存两边的原始字符串。业务需要把 `0` 映射为空值时，在字段转换后处理。
+- 单独比较启动耗时、常驻内存和热查询。将字段转换计入双方的同一阶段。
+- 已经使用 IPv4 数值或网络字节序数据时，直接对照 [数值与字节入口](/zh/api/)。

@@ -1,0 +1,103 @@
+---
+title: Web workers
+description: Keep database loading and batch lookups in one worker. Send addresses from the main thread and receive the results.
+---
+
+## Load in the worker
+
+Create `lookup.worker.js` next to the main script in a bundled application. Put the [IPv4 fixture](/en/data/) under the static asset directory.
+
+```js
+import { fromResponse } from 'ip2region.wasm'
+
+let database
+self.onmessage = async ({ data: { id, addresses } }) => {
+  try {
+    database ??= fetch('/data/ip2region_v4.xdb').then(fromResponse)
+    const db = await database
+    self.postMessage({ id, rows: db.searchMany(addresses) })
+  } catch (error) {
+    self.postMessage({ id, error: error.message })
+  }
+}
+```
+
+Concurrent messages share one loading promise. If the first load fails, terminate the worker, correct the data source and start a new worker. Match responses to message IDs so an earlier reply cannot replace the latest result.
+
+## Send addresses from the page
+
+```js
+const worker = new Worker(new URL('./lookup.worker.js', import.meta.url), {
+  type: 'module',
+})
+
+worker.onmessage = ({ data }) => {
+  if ('error' in data) console.error(data.id, data.error)
+  else console.log(data.id, data.rows)
+}
+
+worker.postMessage({ id: 1, addresses: ['1.0.8.42', '1.0.4.8'] })
+```
+
+The first item is the Guangzhou record. The second is `null`. Call `worker.terminate()` when leaving the lookup view, including on client-side navigation.
+
+## Transferring data
+
+- Send a local `File` directly to the worker and call `await fromStream(file.stream(), file.size)` there.
+- Transfer a buffer you already read with `worker.postMessage(bytes, [bytes])`. The sender loses access to the buffer.
+- Multiple workers can receive one compiled `WebAssembly.Module` and call [fromModule](/en/api/) separately. Each instance allocates its own database memory.
+
+`searchMany` returns one element per input. Split large jobs into chunks and wait for the previous reply before posting the next one to bound the message queue.
+
+## Share an XDB across workers
+
+A single worker can use the default entry above. For several trusted workers on one page, serve the page and worker scripts from a secure context with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Check `crossOriginIsolated` before creating the pool. Cross-origin subresources need compatible CORS or resource policies.
+
+Serve the installed `dist/shared.wasm` at `/vendor/ip2region/shared.wasm` with the `application/wasm` media type. The main script copies the bytes once, then sends the handle to each worker by structured clone. Leave the handle out of the transfer list. Both workers have write access to the same memory. Treat it as read-only.
+
+```js
+import { createSharedDatabase } from 'ip2region.wasm/shared'
+
+if (!crossOriginIsolated) throw new Error('Shared XDB requires cross-origin isolation')
+const [module, response] = await Promise.all([
+  WebAssembly.compileStreaming(fetch('/vendor/ip2region/shared.wasm')),
+  fetch('/data/ip2region_v4.xdb'),
+])
+if (!response.ok) throw new Error(`XDB request failed (${response.status})`)
+const handle = createSharedDatabase(module, await response.arrayBuffer())
+
+const workers = []
+try {
+  const jobs = ['1.0.8.42', '1.0.4.8'].map(
+    (ip) =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker(new URL('./shared.worker.js', import.meta.url), {
+          type: 'module',
+        })
+        workers.push(worker)
+        worker.onmessage = (event) => resolve(event.data)
+        worker.onerror = (event) => reject(new Error(event.message))
+        worker.onmessageerror = () => reject(new Error('Could not read the reply'))
+        worker.postMessage({ handle })
+        worker.postMessage({ ip })
+      }),
+  )
+  console.log(await Promise.all(jobs))
+} finally {
+  for (const worker of workers) worker.terminate()
+}
+```
+
+In `shared.worker.js`, attach on the first message and reuse that searcher for subsequent lookups.
+
+```js
+import { fromShared } from 'ip2region.wasm/shared'
+
+let db
+self.onmessage = ({ data }) => {
+  if ('handle' in data) db = fromShared(data.handle)
+  else self.postMessage(db.search(data.ip))
+}
+```
+
+The example prints the Guangzhou record followed by `null`, then terminates both workers. For repeated jobs, keep the workers alive and send only the addresses after initialization. Every call to `fromShared` reserves another 64 KiB until the last handle and reader are released. Each worker caches decoded strings separately.

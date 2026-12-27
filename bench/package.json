@@ -1,0 +1,27 @@
+{
+  "name": "ip2region-wasm-comparison",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:addon": "node-gyp rebuild --directory node_modules/ts-ip2region2 --jobs 2",
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "ip2region": "4.0.1",
+    "ip2region-ts": "2.0.1",
+    "ip2region.js": "3.2.2",
+    "node-gyp": "13.2.0",
+    "pathe": "2.0.3",
+    "pure-rand": "8.4.2",
+    "ts-ip2region2": "1.22.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "rollup": "5.2.1",
+    "webpack": "5.114.4"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

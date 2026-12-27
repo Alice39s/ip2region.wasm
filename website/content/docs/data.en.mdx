@@ -1,0 +1,46 @@
+---
+title: Data and updates
+description: Choose a sample or full XDB, check its address family and verify known ranges before replacing it.
+---
+
+## Pick a file
+
+The package contains the lookup code. Examples use files from upstream revision [6a53f6a](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data). Download the raw file and keep its `.xdb` extension.
+
+| Family | Fixture | Full data |
+| --- | --- | --- |
+| IPv4 | [ip2region_v4.xdb](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v4.xdb) | [IPv4 database](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/ip2region_v4.xdb) |
+| IPv6 | [ip2region_v6.xdb](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v6.xdb) | [IPv6 database](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/ip2region_v6.xdb) |
+
+Keep fixtures and full databases in separate directories. They share filenames but cover different ranges. Visitors can download any database served to their browsers. Check the source and redistribution terms before hosting one.
+
+The [playground](/en/playground/) fetches the full IPv4 (10.6 MiB) or IPv6 (35.6 MiB) file from GitHub when you select it. The browser checks its SHA-256 digest, saves the file and opens it in a Web Worker. You can then disconnect and keep querying. The download request contains only the database path. Your search addresses stay in the browser.
+
+## Try the fixtures
+
+Select a fixture in the [playground](/en/playground/). Each fixture contains five ranges. The home page uses these records and places a marker at a representative point in each city. The database contains no device coordinates.
+
+| Fixture | Address | City field |
+| --- | --- | --- |
+| IPv4 | `1.0.8.42` | 广州市 |
+| IPv4 | `1.2.3.42` | Brisbane |
+| IPv4 | `1.0.4.8` | No match |
+| IPv6 | `2001:200:101::` | Tokyo |
+| IPv6 | `2001:4860:4860::8888` | Miami |
+| IPv6 | `::1` | No match |
+
+## Format and memory
+
+- XDB 2 is read as IPv4. XDB 3 declares its address family. The kernel accepts IPv4 and IPv6 with 4-byte pointers.
+- Use the vector index policy. IPv4 segments occupy 14 bytes and IPv6 segments occupy 38. Both endpoints belong to the range.
+- Each instance loads one file. The API rejects inputs smaller than 524544 bytes or larger than 2147483647 bytes. Available memory and host limits can lower the practical maximum.
+- The binding decodes region records as UTF-8. Field names belong to the data provider. Use [parseRegion](/en/api/) for the default five pipe-separated columns.
+
+## Update checklist
+
+1. Save the new edition in a separate directory. Record its source, version and digest, and check file integrity.
+2. Open a fresh instance with `openFile` or `createSearcher`. Check `family` and `byteLength`.
+3. Verify known addresses, range boundaries and gaps against the new edition. Distinguish field values such as `0` and `Reserved` from a missing record (`null`).
+4. Route new requests to the new instance. Release old references when requests in flight have finished.
+
+With matching source files, set `IP2REGION_ROOT` at the repository root and run `pnpm run test:data` after building. It checks both endpoints of each range. Opening a file only validates the metadata needed to start searching.

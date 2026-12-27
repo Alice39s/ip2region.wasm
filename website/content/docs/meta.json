@@ -1,0 +1,19 @@
+{
+  "title": "ip2region.wasm",
+  "pages": [
+    "index",
+    "playground",
+    "data",
+    "---运行环境---",
+    "node",
+    "browser",
+    "worker",
+    "edge",
+    "---参考---",
+    "api",
+    "packaging",
+    "performance",
+    "migration",
+    "troubleshooting"
+  ]
+}

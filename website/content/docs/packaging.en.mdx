@@ -1,0 +1,91 @@
+---
+title: Bundling and types
+description: Choose a package entry, check type resolution and inspect what survives tree shaking in an application.
+---
+
+## Package entries
+
+| Import | Use | Wasm |
+| --- | --- | --- |
+| `ip2region.wasm` | Bytes, responses, dual stack and fields | Embedded when using the default loader |
+| `ip2region.wasm/node` | Read a file or attach a shared reader | Embedded for regular files, external for shared databases |
+| `ip2region.wasm/shared` | Create a shared database or attach a worker | Supplied separately |
+| `ip2region.wasm/core` | Host-compiled modules and dual stack | Supplied separately |
+| `ip2region.wasm/region` | Split the five default columns | Fields only |
+| `ip2region.wasm/kernel.wasm` | Binary asset for a host or bundler | Standalone asset |
+| `ip2region.wasm/shared.wasm` | Binary asset for shared databases | Requires shared memory |
+
+The browser entry uses web platform APIs. The file loaders use `node:fs` and `node:buffer`. Keep the `/node` entry in a server module. Use `/shared` for [browser workers](/en/worker/). Compile each binary with the loader from its own package version.
+
+## Yarn Plug’n’Play
+
+Run the [quick start example](/en/) with `yarn node lookup.mjs`. Yarn 4 reports `YN0092` for its experimental ESM loader. When loading the kernel separately, the file can be inside Yarn’s ZIP cache. Use `require.resolve('ip2region.wasm/kernel.wasm')` in CommonJS. In ESM, create `require` with `createRequire(import.meta.url)` from `node:module` first.
+
+## What reaches the browser
+
+The following measurements use esbuild 0.28.2 with minification, ESM output and tree shaking. Sizes count only the modules retained by the example. They exclude the XDB, HTTP headers and the application.
+
+| Import | Minified | gzip |
+| --- | --- | --- |
+| Unused main entry | 0 B | Empty output |
+| `parseRegion` from the main entry | 208 B | 186 B |
+| `fromModule` from `/core` | 2,548 B | 1,330 B |
+| `createSharedDatabase` and `fromShared` from `/shared` | 3,551 B | 1,706 B |
+| `createSearcher` from the main entry | 14,277 B | 7,115 B |
+
+The default loader embeds the ordinary kernel in JavaScript. For a precompiled module, count the external asset separately. The uncompressed `kernel.wasm` is 8,640 bytes and `shared.wasm` is 8,949 bytes. Ordinary readers can run on pages without cross-origin isolation.
+
+## TypeScript
+
+Each JavaScript entry has separate `.d.mts` and `.d.cts` declarations under the `import` and `require` conditions. Use `import type` for type-only references. Use `NodeNext` resolution in Node.js or `Bundler` with a bundler like Vite. The `/node` and `/shared` entries accept `SharedDatabase` handles created by either module format from the same package version.
+
+```ts
+import type { Region, Searcher } from 'ip2region.wasm'
+import { parseRegion } from 'ip2region.wasm/region'
+
+export function lookup(db: Searcher, ip: string): Region | null {
+  const raw = db.search(ip)
+  return raw === null ? null : parseRegion(raw)
+}
+```
+
+The type of a `kernel.wasm` import depends on the loader. If it returns a URL, fetch and compile that resource first. A loader that returns a `WebAssembly.Module` can pass it directly to `fromModule`.
+
+## Check the bundle
+
+The package declares `sideEffects: false`. It defers kernel compilation until the first database opens. Prefer named ESM imports and inspect the actual bundle report.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run test:bundle
+pnpm run test:package
+```
+
+`test:bundle` checks each import in the table. The fields-only build must include only the region module. The precompiled loaders omit embedded Wasm decoding. The ordinary loaders omit shared memory allocation.
+
+`test:package` checks the file list and passes the same tarball to publint and Are the types wrong. The latter checks the declarations for all five JavaScript entries in Node10, Node16 CommonJS, Node16 ESM and Bundler modes. These names refer to TypeScript module resolution. For Node.js applications, use Node.js 22 or later.
+
+The script then installs that archive offline and runs lookup and declaration tests. The web consumer excludes Node types. The Node.js consumer excludes DOM types. The tests also check that assigning a nullable result directly to a `string` produces a type error.
+
+## Check tree shaking from the installed package
+
+After `test:package`, run the five bundlers against the installed archive. This check requires Bun and all three Playwright engines.
+
+```sh
+pnpm run test:bundlers --bun
+```
+
+Each tool builds five independent consumers. The table lists emitted JavaScript bytes. Rollup preserves source formatting. Vite library mode includes pnpm installation paths in comments. The other builds enable production minification. Compare imports within a row.
+
+| Tool | Unused | Fields | External | Embedded | Shared |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| esbuild 0.28.2 | 0 | 208 | 2,548 | 14,277 | 3,551 |
+| Vite 8.4.6 | 0 | 385 | 3,523 | 15,584 | 4,839 |
+| Rollup 5.2.1 | 1 | 214 | 2,576 | 14,327 | 3,601 |
+| webpack 5.114.4 | 0 | 207 | 2,518 | 14,241 | 3,511 |
+| Bun 1.5.0 | 0 | 208 | 2,550 | 14,279 | 3,559 |
+
+Rollup emits one newline for the unused entry. Chromium, Firefox and WebKit load each output. The external and embedded loaders query IPv4 and IPv6 fixtures. The fields entry extracts a city from each result. An isolated page compiles `shared.wasm` and queries both fixtures through cloned handles.
+
+The [bundler measurements](/benchmarks/bundlers.json) include gzip sizes for each entry. The [npm package measurements](/benchmarks/packages.json) list tarball, unpacked, database, declaration and runtime sizes separately.

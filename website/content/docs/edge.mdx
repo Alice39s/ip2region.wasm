@@ -1,0 +1,44 @@
+---
+title: 边缘运行时
+description: 使用宿主预编译的 WebAssembly.Module，显式绑定 Wasm 和 XDB 两种资源。
+---
+
+## 静态模块
+
+在要求预编译 Wasm 的宿主中，使用 `ip2region.wasm/core`。把同一版本的 `ip2region.wasm/kernel.wasm` 注册为 Wasm 模块，将小型 XDB 样本作为二进制数据模块。
+
+下面的模块约定与仓库里的 `tests/edge.mjs` 相同。宿主为 `kernel` 提供 `WebAssembly.Module`，为 `bytes` 提供 `ArrayBuffer`。
+
+```js
+import { fromModule } from 'ip2region.wasm/core'
+import kernel from './kernel.wasm'
+import bytes from './v4.xdb'
+
+const db = fromModule(kernel, bytes)
+
+export default {
+  fetch(request) {
+    const ip = new URL(request.url).searchParams.get('ip')
+    if (!ip) return new Response('Missing ip', { status: 400 })
+    try {
+      return Response.json({ region: db.search(ip) })
+    } catch (error) {
+      if (error instanceof TypeError) return new Response('Invalid IP', { status: 400 })
+      throw error
+    }
+  },
+}
+```
+
+上例便于在回环地址上检查接口。查询参数可能出现在访问日志中，处理实际地址前要核对请求来源与日志策略。
+
+## 核对构建产物
+
+1. 让打包器保留两个资源导入，交给宿主的模块加载器处理。
+2. 确认处理脚本没有引入 `node:fs` 或主入口的内嵌 Wasm。
+3. 用目标平台的限制核对脚本大小、二进制资源大小、加载期间的内存和每个实例的常驻开销。
+4. 在独立实例中验证两种地址族以及未命中行为。
+
+## 当前验证范围
+
+包测试使用 Miniflare 和 workerd 的本机进程，向同一实例提供 Wasm、IPv4 和 IPv6 样本。它检查返回的两条记录及一个 `null`。完整数据库能否在具体平台装入，取决于部署配额。

@@ -1,0 +1,68 @@
+---
+title: Browsers
+description: Load a database from an HTTP response or a local file. Use a bundler or native ES modules.
+---
+
+## With a bundler
+
+Place the [IPv4 fixture](/en/data/) in the `data` directory under your static assets. The main entry includes the Wasm bytes when bundled with Vite.
+
+```ts
+import { fromResponse } from 'ip2region.wasm'
+
+const response = await fetch('/data/ip2region_v4.xdb')
+const db = await fromResponse(response)
+console.log(db.search('1.0.8.42'))
+```
+
+The application owns `fetch`. Configure credentials, cancellation and versioned caching there. Cross-origin requests require the data server to allow the page's origin via CORS. Check the response body if a static host returns HTML with status 200 for a missing asset.
+
+## Native ES modules
+
+Copy the complete `dist/` directory from the installed package to `/vendor/ip2region/` on your site. The entry imports sibling modules. Serve the page over HTTP and use a JavaScript media type for `.mjs`.
+
+```html
+<label>
+  Choose XDB
+  <input type="file" accept=".xdb" />
+</label>
+<output></output>
+<script type="module">
+  import { fromStream } from '/vendor/ip2region/index.mjs'
+
+  const output = document.querySelector('output')
+  document.querySelector('input').onchange = async (event) => {
+    const file = event.target.files[0]
+    if (!file) return
+    const db = await fromStream(file.stream(), file.size)
+    const ip = db.family === 4 ? '1.0.8.42' : '2001:200:101::'
+    output.textContent = db.search(ip) ?? 'No matching record'
+  }
+</script>
+```
+
+The file example renders the result with `textContent`. To query multiple addresses in the same file, open the [playground](/en/playground/).
+
+## Separate Wasm asset
+
+To compile Wasm during download, serve `kernel.wasm` from the same package version. Set its media type to `application/wasm`.
+
+```ts
+import { fromModule } from 'ip2region.wasm/core'
+
+const [kernel, response] = await Promise.all([
+  WebAssembly.compileStreaming(fetch('/vendor/ip2region/kernel.wasm')),
+  fetch('/data/ip2region_v4.xdb'),
+])
+if (!response.ok) throw new Error('XDB HTTP ' + response.status)
+const db = fromModule(kernel, await response.arrayBuffer())
+console.log(db.search('1.0.8.42'))
+```
+
+If the site uses a Content Security Policy, check its WebAssembly compilation and data source directives. See [edge runtimes](/en/edge/) for environments that require a static module import.
+
+## Memory and responsiveness
+
+`fromStream` reserves the file size in Wasm and copies one chunk at a time. The browser must support async iteration on `ReadableStream`. TypeScript projects can include `DOM.AsyncIterable` in `lib`. When HTTP compression is active, `Content-Length` may differ from the decoded size. Use `fromResponse` when the decoded size is unknown.
+
+`fromResponse` and `createSearcher` hold the original bytes and the Wasm copy during loading. Move database initialization and synchronous lookups into a [web worker](/en/worker/) on interactive pages.

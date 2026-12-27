@@ -1,0 +1,46 @@
+---
+title: 数据与更新
+description: 选择上游样本或完整 XDB，识别字段和地址族，在更新前检查代表性记录。
+---
+
+## 选择文件
+
+开发包只包含查询代码。示例固定使用上游提交 [6a53f6a](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data) 的文件。下载时选择原始文件，保留 `.xdb` 扩展名。
+
+| 地址族 | 小型样本 | 完整数据 |
+| --- | --- | --- |
+| IPv4 | [ip2region_v4.xdb](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v4.xdb) | [IPv4 数据库](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/ip2region_v4.xdb) |
+| IPv6 | [ip2region_v6.xdb](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v6.xdb) | [IPv6 数据库](https://raw.githubusercontent.com/lionsoul2014/ip2region/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/ip2region_v6.xdb) |
+
+同名的样本和完整库覆盖范围不同，分别存放。访问者能下载站点提供的数据库文件。将数据库用于浏览器之前，核对数据来源和分发许可。
+
+在[本地查询](/zh/playground/)中点击 IPv4（10.6 MiB）或 IPv6（35.6 MiB）后，浏览器会从 GitHub 下载完整库，校验 SHA-256，保存文件并在 Web Worker 中打开。载入后可断网继续查询。请求地址只包含数据库路径，你输入的 IP 地址留在浏览器内。
+
+## 试查样本
+
+在[本地查询](/zh/playground/)中选择上表的小型样本。每个样本包含五条区间。首页的城市标记来自这两份样本，地图显示城市示意位置，XDB 记录本身没有设备坐标。
+
+| 样本 | 地址 | 城市字段 |
+| --- | --- | --- |
+| IPv4 | `1.0.8.42` | 广州市 |
+| IPv4 | `1.2.3.42` | Brisbane |
+| IPv4 | `1.0.4.8` | 未命中 |
+| IPv6 | `2001:200:101::` | Tokyo |
+| IPv6 | `2001:4860:4860::8888` | Miami |
+| IPv6 | `::1` | 未命中 |
+
+## 支持的文件格式
+
+- XDB 2 按 IPv4 读取。XDB 3 读取头部的地址族，支持 IPv4、IPv6 和 4 字节指针。
+- 数据必须使用向量索引策略。IPv4 区间记录长 14 字节，IPv6 为 38 字节。首尾地址都属于该区间。
+- 一个实例装载一个文件。接口拒绝小于 524544 字节或大于 2147483647 字节的输入。实际可用上限还受宿主内存和 Wasm 实例限制。
+- 地区记录按 UTF-8 解码。默认字段以竖线分隔。字段含义由数据提供方定义，使用默认五列时可调用 [parseRegion](/zh/api/)。
+
+## 更新检查
+
+1. 在独立目录保存新版本、来源、版本号和摘要，核对文件完整性。
+2. 用 `openFile` 或 `createSearcher` 创建实例，核对 `family` 与 `byteLength`。
+3. 对照该版本的数据说明检查已知地址、区间端点和缺口。保留 `0` 或 `Reserved` 与未命中 `null` 的区别。
+4. 将新请求切换到新实例。已有请求完成后释放旧实例的引用。
+
+拥有同一版本的原始文本时，在仓库根目录设置 `IP2REGION_ROOT`，构建后运行 `pnpm run test:data`。它会逐段比较两个端点。只打开文件无法证明所有区间和地区信息正确。

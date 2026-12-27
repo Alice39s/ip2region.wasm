@@ -1,0 +1,50 @@
+---
+title: Migrating bindings
+description: Match the data, address family, result type, miss behavior and memory budget before switching a lookup function.
+---
+
+## Map the existing behavior
+
+Specify the same file on both sides. Two editions can return different names for the same IP.
+
+| Existing call | New entry | Check |
+| --- | --- | --- |
+| `newWithBuffer` in [ip2region.js](https://github.com/lionsoul2014/ip2region/tree/90ffc814a235c539d554a55fa01593769cbecf1f/binding/javascript) [3.2.2](https://www.npmjs.com/package/ip2region.js/v/3.2.2) [90ffc814](https://github.com/lionsoul2014/ip2region/commit/90ffc814a235c539d554a55fa01593769cbecf1f) | `createSearcher(bytes)` | The file determines the family. Results are synchronous strings. A miss returns `null` |
+| `newWithBuffer` in [ip2region-ts](https://github.com/icelib/node-ip2region/tree/9b2fc1726bc0bdb0356d6ee994c159165398670f) [2.0.1](https://www.npmjs.com/package/ip2region-ts/v/2.0.1) [9b2fc172](https://github.com/icelib/node-ip2region/commit/9b2fc1726bc0bdb0356d6ee994c159165398670f) | `createSearcher(bytes)` | Use the return value directly and remove `.region` access |
+| Content cache in [ts-ip2region2](https://github.com/Steven-Qiang/ts-ip2region2/tree/d12653cd362c9fb39a97d3be4ab9081347ad335b) [1.22.0](https://www.npmjs.com/package/ts-ip2region2/v/1.22.0) [d12653cd](https://github.com/Steven-Qiang/ts-ip2region2/commit/d12653cd362c9fb39a97d3be4ab9081347ad335b) | `await openFile(path)` | Startup is asynchronous. Subsequent `search(ip)` calls return raw strings |
+| `formats/ip2region-xdb` in [ip2region](https://github.com/yourtion/node-ip2region/tree/59117696a22048400b0e6419bab2e13b35711ca0) [4.0.1](https://www.npmjs.com/package/ip2region/v/4.0.1) [59117696](https://github.com/yourtion/node-ip2region/commit/59117696a22048400b0e6419bab2e13b35711ca0) | `createSearcher(bytes)` | Use `search` for raw data and `parseRegion` for the default five columns |
+| Official [C++](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/cpp) or [Go](https://github.com/lionsoul2014/ip2region/tree/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang) in memory [v3.19.0 +55](https://github.com/lionsoul2014/ip2region/compare/v3.19.0...6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f) [6a53f6ac](https://github.com/lionsoul2014/ip2region/commit/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f) | `openFile` or `createSearcher` | Each reader owns a copy by default. Pass binary addresses in network order |
+
+Trusted workers can [share a single XDB](/en/node/#run-lookups-in-parallel). Call `openSharedFile` once on the main thread and `fromShared` once in each worker.
+
+When migrating from Go, check IPv4-mapped addresses such as `::ffff:192.0.2.1`. The [upstream Go parser](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/binding/golang/xdb/util.go) converts these to four bytes. Here `dualStack` routes them to the IPv6 database. Normalize the input to IPv4 first if the application needs the IPv4 record.
+
+For an application using random file access or a cached vector index, measure the cost of loading the complete database first. See [format and memory](/en/data/).
+
+## Migrate one lookup
+
+An `ip2region-ts` call reads `region` from the resolved object.
+
+```ts
+import { newWithBuffer } from 'ip2region-ts'
+
+const legacy = newWithBuffer(bytes)
+const { region } = await legacy.search('1.0.8.42')
+```
+
+Create a Wasm searcher from the same `bytes`.
+
+```ts
+import { createSearcher } from 'ip2region.wasm'
+
+const db = createSearcher(bytes)
+const region = db.search('1.0.8.42')
+if (region === null) console.log('No match')
+```
+
+## Acceptance checks
+
+- Preserve range starts, ends, gaps, reserved addresses, compressed IPv6 and malformed inputs as regression cases.
+- Compare the raw strings. Apply business rules such as converting `0` to a missing value after field extraction.
+- Compare startup, resident memory and warm lookups separately. Include field conversion at the same stage on both sides.
+- For numeric IPv4 or network-order bytes, use the [numeric and binary methods](/en/api/) directly.

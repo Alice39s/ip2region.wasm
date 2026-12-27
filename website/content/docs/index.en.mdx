@@ -1,0 +1,53 @@
+---
+title: Quick start
+description: Read an XDB file in Node.js or a browser to look up IPv4 and IPv6 addresses offline.
+---
+
+## Try a lookup
+
+Open the [playground](/en/playground/). Choose IPv4 or IPv6 to download and open the official database, or select your own XDB. The page fills in a matching address. Select **Look up** to query it on your device.
+
+## Install a development build
+
+Follow the [build instructions](https://github.com/Alice39s/ip2region.wasm/blob/main/README.md#build-and-verify) to run `pnpm run check` on the test host. Copy the `.tgz` file from `.scratch/consumer/` into your application directory and install it using its actual filename.
+
+```sh tab="pnpm"
+pnpm add ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="npm"
+npm install ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="Yarn"
+yarn add ip2region.wasm@file:./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+```sh tab="Bun"
+bun add ./ip2region.wasm-0.0.0-dev.0.tgz
+```
+
+Save the example as `lookup.mjs`. Place the [IPv4 fixture](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v4.xdb) next to it.
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile(new URL('./ip2region_v4.xdb', import.meta.url))
+console.log(db.search('1.0.8.42'))
+// 中国|广东省|广州市|中国电信|CN
+```
+
+The file closes before `openFile` resolves. Reuse the in-memory searcher in each process or worker. A valid address outside the database ranges returns `null`.
+
+Run `node lookup.mjs` or, with [Yarn Plug’n’Play](/en/packaging/), `yarn node lookup.mjs`.
+
+## Load in a browser
+
+```ts
+import { fromResponse } from 'ip2region.wasm'
+
+const db = await fromResponse(await fetch('/data/ip2region_v4.xdb'))
+const region = db.search('1.0.8.42')
+```
+
+The application controls the database URL and access policy. The default entry compiles its embedded Wasm on first use.

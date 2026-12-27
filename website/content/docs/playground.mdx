@@ -1,0 +1,10 @@
+---
+title: 本地查询
+description: 在浏览器的 Web Worker 中读取 XDB 文件。数据库和查询地址都留在当前设备上。
+---
+
+## 样本数据
+
+用上游的 [IPv4 样本](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v4.xdb) 查询 `1.0.8.42`，或用 [IPv6 样本](https://github.com/lionsoul2014/ip2region/blob/6a53f6acfca7c3a5bdaa953cd1745fc7dc6b920f/data/fixtures/ip2region_v6.xdb) 查询 `2001:200:101::`。
+
+样本只覆盖少数地址段。切换文件会终止原来的 Worker，离开页面后由浏览器回收它占用的内存。

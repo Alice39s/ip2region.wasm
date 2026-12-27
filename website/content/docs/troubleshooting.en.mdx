@@ -1,0 +1,38 @@
+---
+title: Troubleshooting
+description: Isolate loading and lookup failures by checking the response, file length, address family and package entry.
+---
+
+## The download succeeded but the file will not open
+
+Check the response status and original file size. GitHub `blob` URLs return web pages. A static host can also redirect missing paths to HTML. Use the raw fixture links on the [data page](/en/data/). A response passed to `fromResponse` has a single-use body.
+
+## A valid address returned null
+
+Fixtures cover a few ranges. Check the IPv4 fixture with `1.0.8.42` or the IPv6 fixture with `2001:200:101::`. Verify the edition and its coverage. A field can contain `0`. A missing record returns `null`.
+
+## A lookup threw TypeError
+
+Check `db.family`. Remove whitespace, ports and IPv6 brackets. `::ffff:1.0.8.42` is IPv6. Binary input requires 4 bytes for IPv4 or 16 for IPv6. For a custom number of columns, read the raw value.
+
+## Opening or querying a file threw RangeError
+
+The loader checks the header and every vector when it opens the file. It checks region pointers when it uses a record, which can happen during indexing or a lookup. The decoder reports malformed UTF-8 on access. Compare the file size and digest with the publisher's values and validate both endpoints against matching source text. Keep the current instance until the replacement passes the checks.
+
+With `fromStream`, compare the total decoded length with the second argument. Use `file.size` for a local file. An HTTP `Content-Length` can describe a compressed transfer. Use `fromResponse` if the decoded size is unknown.
+
+## A bundler cannot resolve node:fs
+
+Trace the import of `ip2region.wasm/node`. Move file access into a server module. In the browser, get the bytes through `fetch` or `File`. Import `fromShared` from `ip2region.wasm/shared` for browser workers.
+
+## The browser blocked Wasm or a worker
+
+Inspect the policy error in the console. Check the permitted script and worker sources. `compileStreaming` requires a response with `Content-Type` set to `application/wasm`. For hosts that require build-time compilation, see [precompiled modules](/en/edge/).
+
+For shared databases, check `crossOriginIsolated` in both the page and the worker. Use the matching `shared.wasm` and send the handle by structured clone. A transfer list or JSON serialization cannot preserve the shared handle. See [Web workers](/en/worker/) for response headers.
+
+## Memory increases during a file change
+
+The previous instance, the new source bytes and the new instance can all be live at once. Terminate the previous worker or release old references. Check that the caller released the original buffer too. The host decides when to reclaim memory.
+
+Call `fromShared` once per worker. Closing a single worker leaves its 64 KiB reservation in shared memory. Drop all workers and handles from the previous edition when replacing a pool.

@@ -1,0 +1,68 @@
+---
+title: 浏览器
+description: 从同源 URL 或文件选择器读取数据库，也可以直接使用浏览器原生 ES 模块。
+---
+
+## 使用打包器
+
+把 [IPv4 样本](/zh/data/) 放在静态资源目录下的 `data` 目录。使用 Vite 等打包器时，主入口包含 Wasm 字节。
+
+```ts
+import { fromResponse } from 'ip2region.wasm'
+
+const response = await fetch('/data/ip2region_v4.xdb')
+const db = await fromResponse(response)
+console.log(db.search('1.0.8.42'))
+```
+
+`fetch` 由应用调用。需要登录、超时或版本缓存时，在这里配置。跨域读取要求数据源为页面所在的源配置 CORS。检查响应内容，文件路径错误时，部分静态服务器会返回状态为 200 的 HTML。
+
+## 直接加载 ES 模块
+
+将安装包中完整的 `dist/` 目录复制到站点的 `/vendor/ip2region/`。内部导入会引用同目录的其他模块。用 HTTP 服务提供页面，并将 `.mjs` 作为 JavaScript 返回。
+
+```html
+<label>
+  选择 XDB
+  <input type="file" accept=".xdb" />
+</label>
+<output></output>
+<script type="module">
+  import { fromStream } from '/vendor/ip2region/index.mjs'
+
+  const output = document.querySelector('output')
+  document.querySelector('input').onchange = async (event) => {
+    const file = event.target.files[0]
+    if (!file) return
+    const db = await fromStream(file.stream(), file.size)
+    const ip = db.family === 4 ? '1.0.8.42' : '2001:200:101::'
+    output.textContent = db.search(ip) ?? '未命中'
+  }
+</script>
+```
+
+文件示例用 `textContent` 显示查询值。想在同一份文件上查询多个地址，可以直接使用[本地查询](/zh/playground/)。
+
+## 单独加载 Wasm
+
+如果希望浏览器在下载 Wasm 的同时编译，可单独提供同一版本的 `kernel.wasm`。服务端须将它的媒体类型设为 `application/wasm`。
+
+```ts
+import { fromModule } from 'ip2region.wasm/core'
+
+const [kernel, response] = await Promise.all([
+  WebAssembly.compileStreaming(fetch('/vendor/ip2region/kernel.wasm')),
+  fetch('/data/ip2region_v4.xdb'),
+])
+if (!response.ok) throw new Error('XDB HTTP ' + response.status)
+const db = fromModule(kernel, await response.arrayBuffer())
+console.log(db.search('1.0.8.42'))
+```
+
+站点使用内容安全策略时，确认策略允许 WebAssembly 编译和所需的数据源。环境要求静态导入模块时，参见[边缘运行时](/zh/edge/)。
+
+## 减少大文件的内存占用
+
+`fromStream` 按文件大小预留 Wasm 内存，收到一块就复制一块。浏览器需要支持 `ReadableStream` 异步迭代。TypeScript 项目可以在 `lib` 中加入 `DOM.AsyncIterable`。网络传输经过压缩时，`Content-Length` 可能与实际 XDB 长度不同。无法预先确定解压后大小时使用 `fromResponse`。
+
+`fromResponse` 和 `createSearcher` 在加载期间会同时持有原始字节和 Wasm 副本。交互页面可以把大文件的初始化和同步查询放到 [Web Worker](/zh/worker/) 中。

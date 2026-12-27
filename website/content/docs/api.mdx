@@ -1,0 +1,147 @@
+---
+title: API 参考
+description: 加载 XDB，查询单条或多条地址，区分未命中、输入错误和数据错误。
+---
+
+## 加载数据库
+
+每次成功加载都得到一个 `Searcher`。`family` 为 `4 | 6`，`byteLength` 为源文件字节数。查询所需的数据由实例持有。
+
+| 函数 | 返回类型 | 数据来源 |
+| --- | --- | --- |
+| `createSearcher(source)` | `Searcher` | `ArrayBuffer` 或 `Uint8Array`，含 Node.js Buffer |
+| `fromResponse(response)` | `Promise<Searcher>` | 可读取的成功响应 |
+| `fromStream(chunks, byteLength)` | `Promise<Searcher>` | 异步字节流与解压后的文件长度 |
+| `openFile(path)` | `Promise<Searcher>` | 路径字符串或文件 URL，来自 `/node` |
+| `openFileSync(path)` | `Searcher` | 路径和入口同 `openFile`，阻塞当前线程直到文件关闭 |
+| `fromModule(module, source)` | `Searcher` | 编译后的 `kernel.wasm` 和数据库字节，来自 `/core` 或主入口 |
+
+`Database` 是 `ArrayBuffer | Uint8Array`。传递视图时只复制该视图覆盖的范围。`DatabaseResponse` 要求 `ok`、`status` 和异步的 `arrayBuffer()`。请传入未消费的响应。
+
+`fromStream` 逐块读取 `AsyncIterable<Uint8Array>`，每块直接写入 Wasm 内存。长度以字节为单位。数据过长、提前结束都会抛出 `RangeError`。流自身抛出的异常会传给调用方。[浏览器文件示例](/zh/browser/)使用 `File.size` 提供长度。
+
+```ts
+import { createSearcher, type Database, type Searcher } from 'ip2region.wasm'
+
+function load(bytes: Database): Searcher {
+  return createSearcher(bytes)
+}
+```
+
+## 共享数据库
+
+使用同一版本的 `ip2region.wasm/shared.wasm` 编译模块。创建的 `SharedDatabase` 句柄提供只读属性 `family` 和 `byteLength`。`/shared` 和 `/node` 都导出这个类型。
+
+| 函数 | 返回类型 | 用法 |
+| --- | --- | --- |
+| `createSharedDatabase(module, source)` | `SharedDatabase` | `/shared` 将传入的 `Database` 复制一次 |
+| `openSharedFile(module, path)` | `Promise<SharedDatabase>` | `/node` 根据路径或文件 URL 直接读入共享内存 |
+| `fromShared(handle)` | `Searcher` | 每个 Worker 调用一次，Node.js 用 `/node`，浏览器用 `/shared` |
+
+通过结构化克隆将句柄发送给受信任的 Worker。请将共享内存视为只读数据。每次创建查询实例会占用两个 64 KiB 的内存页，直到最后一个共享内存引用释放后才能回收。查询实例支持下面的所有方法。示例见 [Node.js 线程池](/zh/node/#用工作线程并行查询)和[浏览器跨源隔离配置](/zh/worker/#让多个-worker-共享一份-xdb)。
+
+## 查询单个地址
+
+| 方法 | 参数 | 说明 |
+| --- | --- | --- |
+| `search(ip)` | `string` | IPv4 点分十进制或 IPv6 字面量 |
+| `searchBytes(ip)` | `Uint8Array` | 按网络字节序提供 4 或 16 个字节 |
+| `searchIPv4(ip)` | `number` | IPv4 无符号整数，范围为 0 到 4294967295 |
+
+三者都同步返回 `string | null`。IP 落在记录的起点或终点时也命中。输入必须与数据库地址族相同。字符串中不能包含方括号、端口、区域标识或多余空格。
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile('./ip2region_v4.xdb')
+console.log(db.search('1.0.8.42'))
+console.log(db.searchBytes(Uint8Array.of(1, 0, 8, 42)))
+console.log(db.searchIPv4(0x0100082a))
+```
+
+## 批量查询
+
+`searchMany(ips: Iterable<string>)` 接受地址序列。`searchIPv4Batch(ips: Uint32Array)` 接受 IPv4 整数数组，每批最多向内核传递 1024 个地址。输入更长时自动分批。
+
+两者都返回 `(string | null)[]`。结果顺序与输入一致，重复项保留。遇到非法输入会抛出异常，调用方收不到部分结果。构造 `Uint32Array` 会按 JavaScript 规则转换数值，转换前先检查外部输入范围。
+
+```ts
+import { openFile } from 'ip2region.wasm/node'
+
+const db = await openFile('./ip2region_v4.xdb')
+const addresses = Uint32Array.of(0x0100082a, 0x01000408)
+const rows = db.searchIPv4Batch(addresses)
+console.log(rows)
+// 使用 IPv4 样本时，第二项是 null
+```
+
+## 连续存放的 IPv6 地址
+
+如果上游已经按网络字节序连续写入 IPv6 地址，每个工作线程可以复用一个 16 字节的数组。两个 `Uint32Array` 在同一台机器上使用相同的字节序，复制四个整数后字节顺序不变。`searchBytes` 同步返回，下一次查询可以覆盖这块内存。下面用[示例库](/zh/data/)依次查询 `2001:200:101::` 和 `::`，分别得到东京的记录和 `null`。
+
+```ts
+import type { Searcher } from 'ip2region.wasm'
+import { openFile } from 'ip2region.wasm/node'
+
+function visitIPv6(db: Searcher, bytes: Uint8Array, visit: (region: string | null) => void) {
+  if (db.family !== 6) throw new TypeError('Expected an IPv6 database')
+  if (bytes.byteLength % 16 || bytes.byteOffset % 4) {
+    throw new RangeError('Expected whole IPv6 addresses at a four-byte boundary')
+  }
+
+  const source = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4)
+  const address = new Uint8Array(16)
+  const words = new Uint32Array(address.buffer)
+  for (let i = 0; i < source.length; i += 4) {
+    words[0] = source[i]!
+    words[1] = source[i + 1]!
+    words[2] = source[i + 2]!
+    words[3] = source[i + 3]!
+    visit(db.searchBytes(address))
+  }
+}
+
+const db = await openFile('./ip2region_v6.xdb')
+const block = new Uint8Array(32)
+block.set([0x20, 0x01, 0x02, 0x00, 0x01, 0x01])
+visitIPv6(db, block, (region) => console.log(region))
+```
+
+## 双栈查询
+
+`dualStack(ipv4, ipv6)` 按顺序接收两个已加载的实例。返回的 `DualStack` 提供 `search` 和 `searchMany`。带冒号的字面量走 IPv6，包含映射 IPv4 的地址也按 IPv6 查找。
+
+```ts
+import { dualStack } from 'ip2region.wasm'
+import { openFile } from 'ip2region.wasm/node'
+
+const both = dualStack(
+  await openFile('./ip2region_v4.xdb'),
+  await openFile('./ip2region_v6.xdb'),
+)
+console.log(both.searchMany(['1.0.8.42', '2001:200:101::']))
+```
+
+## 地区字段
+
+`parseRegion(raw: string): Region` 按竖线拆分五列，依次返回 `country`、`province`、`city`、`isp` 和 `countryCode`。每个值都是字符串。`0`、空列和 `Reserved` 保持原样。使用自定义字段时直接读取原始结果。
+
+```ts
+import { parseRegion } from 'ip2region.wasm/region'
+
+const raw = 'Australia|Queensland|Brisbane|0|AU'
+console.log(parseRegion(raw).city) // Brisbane
+```
+
+## 如何判断查询结果
+
+| 情况 | 结果 |
+| --- | --- |
+| 地址有效，所在向量或区间未命中 | `null` |
+| 地址非法、地址族不符、入参类型不符、字段数不符 | `TypeError` |
+| 文件过短、头部不支持、索引或地区指针越界、UTF-8 无效 | `RangeError` |
+| 共享句柄中的地址族或文件长度与实际数据库不符 | `TypeError` |
+| HTTP 响应的 `ok` 为假 | 含状态码的 `Error` |
+| 文件系统、网络、模块编译或实例化失败 | 原始异常 |
+
+加载时检查头部和全部向量的边界、对齐方式。单条记录覆盖整个前缀时，内核将该向量替换为地区指针和长度。其余记录在查询时检查指针，UTF-8 在解码时检查。完整的数据验收方法见[数据与更新](/zh/data/)。

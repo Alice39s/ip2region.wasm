@@ -1,0 +1,164 @@
+{
+  "name": "ip2region.wasm",
+  "version": "0.0.0-dev.0",
+  "private": true,
+  "description": "Offline IPv4 and IPv6 XDB lookups with WebAssembly",
+  "keywords": [
+    "geolocation",
+    "ip2region",
+    "ipv4",
+    "ipv6",
+    "wasm",
+    "webassembly",
+    "xdb"
+  ],
+  "homepage": "https://ip2region-wasm.0x39.dev/",
+  "bugs": "https://github.com/Alice39s/ip2region.wasm/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alice39s/ip2region.wasm.git"
+  },
+  "files": [
+    "dist",
+    "README.zh-CN.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "typesVersions": {
+    "*": {
+      "node": [
+        "./dist/node.d.mts"
+      ],
+      "region": [
+        "./dist/region.d.mts"
+      ],
+      "core": [
+        "./dist/core.d.mts"
+      ],
+      "shared": [
+        "./dist/shared.d.mts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/node.d.mts",
+        "default": "./dist/node.mjs"
+      },
+      "require": {
+        "types": "./dist/node.d.cts",
+        "default": "./dist/node.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.mts",
+        "default": "./dist/core.mjs"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./region": {
+      "import": {
+        "types": "./dist/region.d.mts",
+        "default": "./dist/region.mjs"
+      },
+      "require": {
+        "types": "./dist/region.d.cts",
+        "default": "./dist/region.cjs"
+      }
+    },
+    "./shared": {
+      "import": {
+        "types": "./dist/shared.d.mts",
+        "default": "./dist/shared.mjs"
+      },
+      "require": {
+        "types": "./dist/shared.d.cts",
+        "default": "./dist/shared.cjs"
+      }
+    },
+    "./kernel.wasm": "./dist/kernel.wasm",
+    "./shared.wasm": "./dist/shared.wasm",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-kernels.mjs",
+    "build": "pnpm run build:wasm && tsdown",
+    "test": "node --test tests/*.test.mjs",
+    "test:data": "node tests/conformance.mjs",
+    "test:legacy": "node bench/legacy.mjs",
+    "test:browser": "node tests/browsers.mjs",
+    "test:edge": "node tests/edge.mjs",
+    "test:docs": "node tests/docs.mjs && node tests/home.mjs && node tests/timings.mjs && node tests/discovery.mjs",
+    "test:downloads": "node tests/downloads.mjs",
+    "test:a11y": "node tests/accessibility.mjs",
+    "test:examples": "node tests/examples.mjs",
+    "test:bundle": "node tests/bundle.mjs",
+    "test:bundlers": "node bench/bundlers.mjs",
+    "test:package": "node tests/package.mjs",
+    "test:reports": "node --test tests/measurements.test.mjs && node bench/verify.mjs",
+    "bench": "node bench/micro.mjs",
+    "bench:compare": "node bench/run.mjs",
+    "bench:repeat": "node bench/run.mjs --repeat",
+    "bench:startup": "node bench/run.mjs --startup",
+    "bench:scale": "node bench/scale.mjs",
+    "bench:load": "node bench/load.mjs",
+    "bench:inputs": "node bench/inputs.mjs",
+    "bench:browser": "node bench/browser.mjs",
+    "bench:packages": "node bench/packages.mjs",
+    "version:preview": "node scripts/version.mjs",
+    "lint": "oxlint --type-aware --type-check --deny-warnings --format=agent",
+    "fmt": "oxfmt --check && cargo fmt --check",
+    "check": "pnpm run build && pnpm run docs:build && cargo clippy --all-targets --locked -- -D warnings && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && cargo clippy --locked --target wasm32-wasip1-threads -- -D warnings && cargo test --locked && pnpm run lint && pnpm run fmt && pnpm test && pnpm run test:bundle && pnpm run test:package",
+    "docs:build": "pnpm --filter ip2region-wasm-docs run build",
+    "docs:cards": "node website/social-cards.mjs",
+    "prepublishOnly": "node -e \"throw Error('Publishing is disabled for development builds')\""
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
+    "@axe-core/playwright": "4.14.1",
+    "@types/node": "26.6.12",
+    "binaryen": "134.0.0",
+    "bumpp": "12.3.0",
+    "esbuild": "0.28.2",
+    "mdast-util-from-markdown": "2.1.0",
+    "miniflare": "5.20261217.1",
+    "mitata": "1.0.34",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "pathe": "2.0.3",
+    "playwright": "1.66.1",
+    "publint": "0.3.25",
+    "sirv": "3.0.2",
+    "tar": "8.2.1",
+    "tsd": "0.33.0",
+    "tsdown": "0.23.13",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.31.0"
+}
