@@ -1,6 +1,6 @@
 {
   "name": "ip2region.wasm",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline IPv4 and IPv6 XDB lookups with WebAssembly",
   "keywords": [
     "geolocation",
