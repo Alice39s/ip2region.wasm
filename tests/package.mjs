@@ -19,7 +19,6 @@ const paths = new Set(pack.files.map(({ path }) => path))
 for (const path of [
   'package.json',
   'README.md',
-  'README.zh-CN.md',
   'LICENSE',
   'NOTICE.md',
   'dist/kernel.wasm',

@@ -23,7 +23,7 @@ function examples(locale, topic) {
   const file =
     topic === 'readme'
       ? locale === 'zh'
-        ? 'README.zh-CN.md'
+        ? 'docs/README.zh-CN.md'
         : 'README.md'
       : join('website/out/md', locale, topic, 'content.md')
   const ast = fromMarkdown(readFileSync(file))

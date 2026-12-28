@@ -1,6 +1,6 @@
 # ip2region.wasm
 
-[简体中文](./README.zh-CN.md) | [Documentation](https://ip2region-wasm.0x39.dev/en/) | [Try a lookup](https://ip2region-wasm.0x39.dev/en/playground/) | [API](https://ip2region-wasm.0x39.dev/en/api/) | [Benchmarks](https://ip2region-wasm.0x39.dev/en/performance/)
+[简体中文](./docs/README.zh-CN.md) | [Documentation](https://ip2region-wasm.0x39.dev/en/) | [Try a lookup](https://ip2region-wasm.0x39.dev/en/playground/) | [API](https://ip2region-wasm.0x39.dev/en/api/) | [Benchmarks](https://ip2region-wasm.0x39.dev/en/performance/)
 
 Look up IPv4 and IPv6 addresses in [ip2region](https://github.com/lionsoul2014/ip2region) XDB files. A Rust kernel compiled to WebAssembly searches the in-memory index. The JavaScript API returns the original UTF-8 record synchronously, or `null` for a miss. Supply your own XDB or [download and open an official database](https://ip2region-wasm.0x39.dev/en/playground/) in the browser. Lookups stay on your device.
 
