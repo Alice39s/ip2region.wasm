@@ -47,4 +47,10 @@ jobs:
         run: pnpm run check
 
       - name: Publish to npm
-        run: npm publish --provenance --access public
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "ip2region.wasm@${version}" version >/dev/null 2>&1; then
+            echo "ip2region.wasm@${version} is already published on npm; skipping."
+          else
+            npm publish --provenance --access public
+          fi
