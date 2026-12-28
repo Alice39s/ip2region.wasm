@@ -336,13 +336,23 @@ export function Playground({ locale, databases }: { locale: string; databases: D
 
         let buffer: ArrayBuffer
         if (reader) {
-          const chunks: Uint8Array[] = []
+          let preallocated: Uint8Array<ArrayBuffer> | null =
+            contentLength > 0 ? new Uint8Array(contentLength) : null
+          let chunks: Uint8Array[] | null = preallocated ? null : []
           let loaded = 0
           const startedAt = performance.now()
           while (true) {
             const { done, value } = await reader.read()
             if (done) break
-            chunks.push(value)
+            if (preallocated && loaded + value.byteLength <= preallocated.byteLength) {
+              preallocated.set(value, loaded)
+            } else {
+              if (preallocated) {
+                chunks = [preallocated.subarray(0, loaded)]
+                preallocated = null
+              }
+              chunks!.push(value)
+            }
             loaded += value.byteLength
             const elapsedSec = Math.max(0.05, (performance.now() - startedAt) / 1000)
             setProgress({
@@ -354,13 +364,20 @@ export function Playground({ locale, databases }: { locale: string; databases: D
               speedBps: loaded / elapsedSec,
             })
           }
-          const merged = new Uint8Array(loaded)
-          let offset = 0
-          for (const chunk of chunks) {
-            merged.set(chunk, offset)
-            offset += chunk.byteLength
+          if (preallocated) {
+            buffer =
+              loaded === preallocated.byteLength
+                ? preallocated.buffer
+                : preallocated.slice(0, loaded).buffer
+          } else {
+            const merged = new Uint8Array(loaded)
+            let offset = 0
+            for (const chunk of chunks!) {
+              merged.set(chunk, offset)
+              offset += chunk.byteLength
+            }
+            buffer = merged.buffer
           }
-          buffer = merged.buffer
         } else {
           buffer = await response.arrayBuffer()
         }
