@@ -1,6 +1,6 @@
 {
   "name": "ip2region.wasm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline IPv4 and IPv6 XDB lookups with WebAssembly",
   "keywords": [
     "geolocation",
@@ -129,6 +129,8 @@
     "bench:browser": "node bench/browser.mjs",
     "bench:packages": "node bench/packages.mjs",
     "version:preview": "node scripts/version.mjs",
+    "changeset": "changeset",
+    "version:packages": "changeset version",
     "lint": "oxlint --type-aware --type-check --deny-warnings --format=agent",
     "fmt": "oxfmt --check && cargo fmt --check",
     "check": "pnpm run build && pnpm run docs:build && cargo clippy --all-targets --locked -- -D warnings && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && cargo clippy --locked --target wasm32-wasip1-threads -- -D warnings && cargo test --locked && pnpm run lint && pnpm run fmt && pnpm test && pnpm run test:bundle && pnpm run test:package",
@@ -138,6 +140,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",
     "@axe-core/playwright": "4.14.1",
+    "@changesets/cli": "^3.2.0",
     "@types/node": "26.6.12",
     "binaryen": "134.0.0",
     "bumpp": "12.3.0",
